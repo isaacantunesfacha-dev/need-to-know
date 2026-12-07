@@ -15,7 +15,6 @@
     "check:live": "node scripts/live-check.ts",
     "eval": "node scripts/eval.ts",
     "eval:classifier": "node scripts/eval-classifier.ts",
-    "audit:governance": "bash .agents/skills/rag-governance-auditor/scripts/quick-audit.sh",
     "mcp": "node scripts/mcp-server.ts",
     "approvals": "node scripts/approvals.ts",
     "local": "node scripts/local.ts",
