@@ -1,14 +1,71 @@
 // Reproducible renderer for PT-BR and EN ManyChat-style evolution flowcharts (1600x920).
-// Matches design/showcase/capture.mjs (headless Chrome, zero runtime dependencies).
 // Usage: node design/diagrams/render-evolution-flowcharts.mjs
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { platform, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+
+function findChrome() {
+  if (process.env.CHROME_PATH) {
+    if (existsSync(process.env.CHROME_PATH)) {
+      return process.env.CHROME_PATH;
+    }
+    console.warn(`Warning: CHROME_PATH "${process.env.CHROME_PATH}" does not exist.`);
+  }
+
+  const os = platform();
+  const candidates = [];
+  if (os === "darwin") {
+    candidates.push("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
+  } else if (os === "linux") {
+    candidates.push(
+      "/usr/bin/google-chrome",
+      "/usr/bin/google-chrome-stable",
+      "/usr/bin/chromium-browser",
+      "/usr/bin/chromium",
+    );
+  } else if (os === "win32") {
+    const programFiles = process.env["ProgramFiles"] || "C:\\Program Files";
+    const programFilesX86 = process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)";
+    candidates.push(
+      join(programFiles, "Google", "Chrome", "Application", "chrome.exe"),
+      join(programFilesX86, "Google", "Chrome", "Application", "chrome.exe"),
+    );
+  }
+
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+
+  const lookupCmd = os === "win32" ? "where" : "which";
+  for (const bin of ["google-chrome-stable", "google-chrome", "chromium-browser", "chromium"]) {
+    try {
+      const found = execFileSync(lookupCmd, [bin], {
+        encoding: "utf8",
+        timeout: 2000,
+        stdio: ["ignore", "pipe", "ignore"],
+      })
+        .trim()
+        .split(/\r?\n/)[0];
+      if (found && existsSync(found)) return found;
+    } catch {
+      // Try next candidate
+    }
+  }
+
+  return null;
+}
+
+const chrome = findChrome();
+if (!chrome) {
+  console.error("Error: Google Chrome or Chromium not found.");
+  console.error("Install Chrome or set the CHROME_PATH environment variable.");
+  process.exit(1);
+}
+console.log(`Using Chrome at: ${chrome}`);
 
 function buildHtml(lang) {
   const isEn = lang === "en";
@@ -33,17 +90,17 @@ function buildHtml(lang) {
         ],
         c3k: "03 • REAL CATCHES FIXED",
         c3t: "Failure & Learning Log",
-        c3b: "Real catches logged today: missing claude PATH, 3 strict tsc errors, invalid test CPF (Mod-11), and orphaned audit:governance script.",
+        c3b: "Real catches logged today: missing claude PATH, 3 strict tsc errors, invalid test CPF (Mod-11), hardcoded Chrome path, and orphaned script.",
         c3p: [
           ["docs/failure-log.md", "#E11D48"],
           ["docs/evolution.md", "#F59E0B"],
         ],
         c4k: "04 • DETERMINISTIC PROOF",
-        c4t: "dev-harness + 325 Tests",
-        c4b: "Local pre-commit gate: pnpm lint (0 errors), pnpm test (325/325 in 0.96s), and pnpm eval (0 leakage). Covers CRM01–CRM09 + PII.",
+        c4t: "dev-harness + 326 Tests",
+        c4b: "Local pre-commit gate: pnpm lint (0 errors), pnpm test (326/326 in <1s), and pnpm eval (0 leakage). Covers CRM01–CRM10 + PII.",
         c4p: [
           ["✓ pnpm lint — 0 tsc errors", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
-          ["✓ pnpm test — 325/325 (0.96s)", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
+          ["✓ pnpm test — 326/326 (<1s)", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
         ],
         c5k: "05 • HUMAN IN THE LOOP",
         c5t: "Approval Harness + Commits",
@@ -81,17 +138,17 @@ function buildHtml(lang) {
         ],
         c3k: "03 • ERROS REAIS CORRIGIDOS",
         c3t: "Registro Real de Falhas",
-        c3b: "Erros pegos hoje: PATH do claude, 3 erros tsc, CPF inválido no teste (Mod-11) e script audit:governance órfão removido.",
+        c3b: "Erros pegos hoje: PATH do claude, 3 erros tsc, CPF inválido no teste (Mod-11), caminho fixo do Chrome e script órfão removido.",
         c3p: [
           ["docs/failure-log.md", "#E11D48"],
           ["docs/evolution.md", "#F59E0B"],
         ],
         c4k: "04 • PROVA DETERMINÍSTICA",
-        c4t: "dev-harness + 325 Testes",
-        c4b: "Gate local antes de cada commit: pnpm lint (0 erros), pnpm test (325/325 em 0,96s) e pnpm eval (0 leakage). Inclui CRM01–CRM09.",
+        c4t: "dev-harness + 326 Testes",
+        c4b: "Gate local antes de cada commit: pnpm lint (0 erros), pnpm test (326/326 em <1s) e pnpm eval (0 leakage). Inclui CRM01–CRM10.",
         c4p: [
           ["✓ pnpm lint — 0 erros tsc", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
-          ["✓ pnpm test — 325/325 (0,96s)", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
+          ["✓ pnpm test — 326/326 (<1s)", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
         ],
         c5k: "05 • HUMANO NO LOOP",
         c5t: "Approval Harness + Commits",
@@ -262,20 +319,31 @@ try {
     const htmlPath = join(tmp, `${lang}.html`);
     const outPath = resolve(here, file);
     writeFileSync(htmlPath, buildHtml(lang), "utf8");
-    execFileSync(
-      chrome,
-      [
-        "--headless=new",
-        "--disable-gpu",
-        "--hide-scrollbars",
-        "--force-device-scale-factor=2",
-        "--window-size=1600,920",
-        `--screenshot=${outPath}`,
-        `file://${htmlPath}`,
-      ],
-      { stdio: "ignore" },
-    );
-    console.log("wrote", outPath);
+    try {
+      execFileSync(
+        chrome,
+        [
+          "--headless=new",
+          "--disable-gpu",
+          "--hide-scrollbars",
+          "--force-device-scale-factor=2",
+          "--window-size=1600,920",
+          `--screenshot=${outPath}`,
+          `file://${htmlPath}`,
+        ],
+        { stdio: "ignore" },
+      );
+      console.log(`wrote ${outPath}`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error(`Error rendering ${lang}: ${msg}`);
+      try {
+        rmSync(outPath, { force: true });
+      } catch {
+        // Ignore cleanup failure
+      }
+      process.exitCode = 1;
+    }
   }
 } finally {
   rmSync(tmp, { recursive: true, force: true });

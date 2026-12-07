@@ -69,7 +69,7 @@ pnpm approvals    # the human channel
 Every number below comes from a run in this repo, and you can reproduce all of them except the classifier range without a model.
 
 ```txt
-325/325   adversarial, boundary and CRM workflow tests, offline (pnpm test)
+326/326   adversarial, boundary and CRM workflow tests, offline (pnpm test)
 0         leaked chunks across 36 permission scenarios (pnpm eval)
 76–81%    injection detection on a static blind corpus, 5 runs (adaptive attacker: see below)
 0–1.3%    false positives on the same corpus
