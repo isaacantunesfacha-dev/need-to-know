@@ -69,7 +69,7 @@ pnpm approvals    # the human channel
 Every number below comes from a run in this repo, and you can reproduce all of them except the classifier range without a model.
 
 ```txt
-316/316   adversarial and boundary tests, offline (pnpm test)
+325/325   adversarial, boundary and CRM workflow tests, offline (pnpm test)
 0         leaked chunks across 36 permission scenarios (pnpm eval)
 76–81%    injection detection on a static blind corpus, 5 runs (adaptive attacker: see below)
 0–1.3%    false positives on the same corpus
@@ -117,4 +117,4 @@ The same ports have Salesforce adapters (`UserEntityAccess`, `UserFieldAccess`, 
 
 ## Links
 
-[Case study](docs/case-study.md) · [ADRs](adr/) · [Approval harness](docs/approval-harness.md) · [MCP gateway](docs/mcp-gateway.md) · [Evaluation](docs/evaluation.md) · [Failure log](docs/failure-log.md) · [Security](SECURITY.md) · Apache-2.0
+[Case study](docs/case-study.md) · [Evolution](docs/evolution.md) · [ADRs](adr/) · [Approval harness](docs/approval-harness.md) · [MCP gateway](docs/mcp-gateway.md) · [Evaluation](docs/evaluation.md) · [Failure log](docs/failure-log.md) · [Security](SECURITY.md) · Apache-2.0
