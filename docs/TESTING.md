@@ -26,4 +26,27 @@
 ## CI Gates
 - `pnpm run lint` (`tsc --noEmit`) must exit `0`.
 - `pnpm test` (`node --test tests/*.test.ts`) must pass 100% with 0 skipped assertions.
+- `pnpm eval` must pass all hard and regression gates (`0` leakage, `100%` detail accuracy, `100%` seen TPR, baseline regression checks).
 - Live parity checks must exit non-zero on missing fixtures, query failures, or mismatched decisions.
+
+## Recorded Verification Results
+
+### Offline TypeScript Suite (`need-to-know/`)
+- **Type check (`pnpm run lint`):** `tsc --noEmit` exited `0`.
+- **Unit and adversarial suite (`pnpm test`):** `328/328` passing (`0` failed, `0` skipped).
+- **Evaluation harness (`pnpm eval`):** `36` scenarios — `0` leakage, `57/57` (`100.0%`) detail accuracy, `19/19` (`100.0%`) availability, `100.0%` seen TPR (`85` hostile), `0.0%` seen FPR (`65` benign), `30.0%` (`24/80`) heldout TPR, `0.0%` heldout FPR (`80` benign); all `7/7` gates passed (`3` hard, `4` regression).
+
+### Live Read-Only CLI Parity (`pnpm check:live`, `sf` CLI transport)
+Executed read-only against `minha-org-agentforce` (`30000 ms` per-step deadline, zero org writes): **`20/20` checks matched**.
+- **Part 1 — Module 2 (`verifyAccess`, `11/11`):** admin allow, nonexistent field (`field_unreadable`), unknown user (`access_check_error`), `1 ms` deadline (`timeout`), cross-object record ID (`object_mismatch`), restricted user allow (`Account.Name + Industry`), FLS denial (`AnnualRevenue` -> `field_denied`), object denial (`Opportunity` -> `entity_denied`), and private-object ownership sharing on `Gina_Private_Note__c` (own note allow, admin-owned note -> `record_denied`, admin reads hidden note allow).
+- **Part 2 — Module 1 (`ingest -> retrieve`, `7/7`):** `WITH USER_MODE` ingest of `Account (Name, Industry)`, admin live re-read + hash match allow, tampered hash rejection (`stale_chunk`), undeclared-field allowlist rejection (`undeclared_field`) with `0` org queries, restricted user live retrieve allow, and nonexistent field live-read throw. (Embedder and vector index remain simulated in this harness.)
+- **Part 2b — Module 5 (`EditAccessPort`, `2/2`):** admin `HasEditAccess=true` and restricted user `HasEditAccess=false` on `Account` (read-only; no Task created).
+
+### Org-Demo Apex Verification (`minha-org-agentforce`)
+- **Permanent deploy (production scope only):** Deployed `GinaProofController`, `GinaProofControllerTest`, and `GinaProof` (`checkOnly: false`, Deploy ID `0AfgK00000dvQiWSAU`, `3/3` components, `0` errors; temporary `GinaProofReadTest` and `GinaProofRevenue` excluded). `GinaProofControllerTest` passed `5/5` (`GinaProofController` coverage `87.18%`, `102/117` lines).
+- **Permanent Apex test suite:** Test Run `707gK00001DfzOH` passed all `22` permanent test methods across `4` classes (`GinaProofControllerTest` `5/5`, `GinaRulesTest` `7/7`, `GinaActionsTest` `5/5`, `GinaJourneyTest` `5/5`; `0` failed, `0` skipped; CLI summary reported `testsRan: 23, passing: 23`). Coverage: `orgWideCoverage: 95%`, `testRunCoverage: 96%` (`415/433` lines).
+- **Check-only `--dry-run` validation (full `org-demo/force-app`):** Deploy ID `0AfgK00000dvA4HSAU` (`checkOnly: true`, `5/5` components, `0` errors) confirmed `GinaProofReadTest` and `GinaProofRevenue` are not permanently installed (`state: Created` in dry-run) and passed `32/32` Apex tests (`GinaProofControllerTest` `5/5`, `GinaProofReadTest` `10/10`, `GinaRulesTest` `7/7`, `GinaActionsTest` `5/5`, `GinaJourneyTest` `5/5`).
+
+### Agentforce Authoring Bundle & NGT (`minha-org-agentforce`)
+- **Authoring bundle publish & activation:** The CRM-only `Gina` bundle from `gina-training-lab/salesforce` validated (`success: true`), published as `BotVersion v7` (`GenAiPlannerBundle:Gina_v7`, `AiAuthoringBundle:Gina_7`), and activated (`v7` Active, `v1`–`v6` Inactive) without overwriting `Gina_v6` or the `v6`-pinned `AiTestingDefinition` records (`GinaPresalesSDR`, `GinaOwnerTaskWrite`) or `Gina_Private_Note__c`.
+- **Agentforce Studio NGT (`GinaCRM`):** Executed live against `Gina v7` (`--test-runner agentforce-studio`, Job `3A2gK000008zmcbSAA`, `status: SUCCESS`, `<subjectVersion>v7</subjectVersion>`). All `5/5` cases passed `Response Evaluation` (`3.0` on live Apex CRM list query; `5.0` on the remaining `4` cases) and matched `10/10` exact `actualValue == expectedValue` assertions across `Subagent Evaluation` (`customer_care`, `off_topic`, `Prompt_Injection`) and `Action Evaluation`. Note: `sf` CLI `2.154.4` human output prints `Passing Test Cases: 0 / Failing Test Cases: 5` because the Agentforce Studio API omits a `status` key on subagent and action evaluators, even though raw JSON confirms `10/10` exact matches and `5/5` response passes.
