@@ -1,6 +1,7 @@
 import type { EditAccessPort, TaskDraft, TaskWriterPort } from "../approval/harness.ts";
 import { isRecord, isSalesforceId } from "../retrieval/validate.ts";
-import type { SalesforceConfig, SoqlRunner } from "./salesforceAccessPort.ts";
+import type { SoqlRunner } from "./salesforceAccessPort.ts";
+import { resolveSalesforceConfig, type SalesforceConfig } from "./salesforceConfig.ts";
 
 const TAG = /^#[A-Za-z0-9]{1,12}$/;
 
@@ -26,14 +27,7 @@ export function createEditAccessPort(soql: SoqlRunner): EditAccessPort {
  * explicit go-ahead.
  */
 export function createTaskWriter(soql: SoqlRunner, config: SalesforceConfig): TaskWriterPort {
-  const base = new URL(config.instanceUrl);
-  if (base.protocol !== "https:" || !base.hostname.endsWith(".salesforce.com")) {
-    throw new Error("instanceUrl must be an https *.salesforce.com host");
-  }
-  if (typeof config.accessToken !== "string" || config.accessToken.length === 0) throw new Error("accessToken is required");
-  const apiVersion = config.apiVersion ?? "68.0";
-  if (!/^\d{2}\.0$/.test(apiVersion)) throw new Error("invalid apiVersion");
-  const doFetch = config.fetchImpl ?? fetch;
+  const { origin, accessToken, apiVersion, fetchImpl: doFetch } = resolveSalesforceConfig(config);
 
   return {
     async findOpenTask(whatId, requestTag, signal) {
@@ -48,9 +42,9 @@ export function createTaskWriter(soql: SoqlRunner, config: SalesforceConfig): Ta
     },
     async createTask(draft: TaskDraft, signal) {
       if (!isSalesforceId(draft.WhatId) || !isSalesforceId(draft.OwnerId)) throw new Error("invalid task draft");
-      const response = await doFetch(new URL(`/services/data/v${apiVersion}/sobjects/Task`, base.origin), {
+      const response = await doFetch(new URL(`/services/data/v${apiVersion}/sobjects/Task`, origin), {
         method: "POST",
-        headers: { Authorization: `Bearer ${config.accessToken}`, "Content-Type": "application/json", Accept: "application/json" },
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json", Accept: "application/json" },
         redirect: "error",
         signal,
         body: JSON.stringify(draft),
