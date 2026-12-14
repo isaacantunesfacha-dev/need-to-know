@@ -61,7 +61,7 @@ It seeds a local reference CRM, indexes it, and asks the same question over MCP 
 pnpm local ask --as restricted "who is evaluating Service Cloud?"
 pnpm local edit 001LOCAL0000001AAA Description="…" && pnpm local reindex
 pnpm mcp          # MCP server for Claude Code or any client (GINA_USER_ID=…)
-pnpm approvals    # the human channel
+pnpm approvals        # the human channel (list | show | approve | reject | execute | health)
 ```
 
 ## What it proves
@@ -69,7 +69,7 @@ pnpm approvals    # the human channel
 Every number below comes from a run in this repo, and you can reproduce all of them except the classifier range without a model.
 
 ```txt
-328/328   adversarial, boundary and CRM workflow tests, offline (pnpm test)
+332/332   adversarial, boundary, approval-health and CRM workflow tests, offline (pnpm test)
 0         leaked chunks across 36 permission scenarios (pnpm eval)
 76–81%    injection detection on a static blind corpus, 5 runs (adaptive attacker: see below)
 0–1.3%    false positives on the same corpus

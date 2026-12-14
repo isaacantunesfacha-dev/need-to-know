@@ -9,8 +9,9 @@ No lab, a única escrita permitida é uma `Task` idempotente, com prefixo `Gina:
 ## Fluxo
 
 1. Propor (o modelo): leitura estrita; a ação só pode mirar um registro que foi servido a este usuário nesta resposta e só pode citar chunks servidos (H03, H04). O texto da tarefa passa pelo detector de injeção (H05) e pelo mascaramento de PII (H06). Fica `pending`, com o hash do conteúdo exato e um prazo (15 min por padrão).
-2. Decidir (uma pessoa): aprova ou rejeita o conteúdo que viu (o hash precisa bater e é recalculado, H08), antes do prazo (H09), uma única vez (H10). O usuário de serviço nunca aprova (H07).
-3. Executar: só `approved`, um executor por vez por compare-and-set (H12). A permissão de edição do aprovador no registro é conferida ao vivo na hora (H13); qualquer resposta que não seja `true` ou `false` literal nega. Se já existe uma tarefa aberta deste pedido, ela é reaproveitada.
+2. Decidir (uma pessoa): aprova ou rejeita o conteúdo que viu (o hash precisa bater e é recalculado, H08), antes do prazo (H09), uma única vez (H10). O usuário de serviço nunca aprova (H07). Cada decisão grava `decidedAt` e `reviewDurationMs` (H21); quando `minReviewMs` (`GINA_MIN_REVIEW_MS`) está ativo, aprovações instantâneas abaixo do tempo mínimo são recusadas com `review_too_fast` sem bloquear rejeições (H22).
+3. Monitorar saúde da fila (`src/approval/health.ts`, `pnpm approvals health`): calcula taxa de aprovação, mediana de tempo de revisão e aprovações rápidas para sinalizar risco de carimbo automático (`rubberStampRisk`: `low` | `warning` | `high`, H23–H24).
+4. Executar: só `approved`, um executor por vez por compare-and-set (H12). A permissão de edição do aprovador no registro é conferida ao vivo na hora (H13); qualquer resposta que não seja `true` ou `false` literal nega. Se já existe uma tarefa aberta deste pedido, ela é reaproveitada.
 
 ## O caso difícil: timeout na gravação
 
