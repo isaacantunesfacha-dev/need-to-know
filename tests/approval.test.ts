@@ -11,6 +11,7 @@ import {
   type TaskWriterPort,
 } from "../src/approval/harness.ts";
 import { createEditAccessPort, createTaskWriter } from "../src/adapters/salesforceApproval.ts";
+import { evaluateApprovalHealth } from "../src/approval/health.ts";
 
 // Boundary: Approval Harness (Module 5). Zero network: every port is a fake.
 
@@ -338,4 +339,88 @@ test("H20 Salesforce adapters: validated SOQL, literal answers, strict create re
     accessToken: "t",
   });
   await assert.rejects(twoOpen.findOpenTask(ACC, "#req0001", new AbortController().signal));
+});
+
+test("H21 decide records decidedAt and reviewDurationMs on approval and rejection", async () => {
+  const store = createMemoryApprovalStore();
+  let t = 10_000;
+  const harness = createApprovalHarness({ store, log: () => {}, serviceUserId: SERVICE, clock: () => t });
+  const p = await harness.propose(proposal(), REQUESTER, served);
+  assert.ok(p.ok);
+  t += 4_500;
+  const d = await harness.decide(p.value.id, { approverId: APPROVER, verdict: "approve", payloadHash: p.value.payloadHash });
+  assert.ok(d.ok);
+  assert.equal(d.value.decidedAt, 14_500);
+  assert.equal(d.value.reviewDurationMs, 4_500);
+  const stored = await store.get(p.value.id);
+  assert.equal(stored?.reviewDurationMs, 4_500);
+});
+
+test("H22 optional minReviewMs refuses instant approvals but allows immediate rejection", async () => {
+  const store = createMemoryApprovalStore();
+  let t = 10_000;
+  const harness = createApprovalHarness({ store, log: () => {}, serviceUserId: SERVICE, clock: () => t, minReviewMs: 2_000 });
+  const p1 = await harness.propose(proposal(), REQUESTER, served);
+  assert.ok(p1.ok);
+  t += 300;
+  assert.deepEqual(
+    await harness.decide(p1.value.id, { approverId: APPROVER, verdict: "approve", payloadHash: p1.value.payloadHash }),
+    { ok: false, detail: "review_too_fast" },
+  );
+  // Still pending after refused fast approval; waiting past minReviewMs succeeds.
+  t += 2_000;
+  const okAfterDwell = await harness.decide(p1.value.id, { approverId: APPROVER, verdict: "approve", payloadHash: p1.value.payloadHash });
+  assert.equal(okAfterDwell.ok, true);
+
+  // Rejections are never blocked by minReviewMs.
+  const p2 = await harness.propose(proposal(), REQUESTER, served);
+  assert.ok(p2.ok);
+  const fastReject = await harness.decide(p2.value.id, { approverId: APPROVER, verdict: "reject", payloadHash: p2.value.payloadHash });
+  assert.equal(fastReject.ok, true);
+  assert.equal(fastReject.value.status, "rejected");
+});
+
+test("H23 evaluateApprovalHealth flags high rubber-stamp risk on near-100% fast approvals", async () => {
+  const store = createMemoryApprovalStore();
+  let t = 100_000;
+  const harness = createApprovalHarness({ store, log: () => {}, serviceUserId: SERVICE, clock: () => t });
+  const requests = [];
+  for (let i = 0; i < 4; i += 1) {
+    const p = await harness.propose(proposal({ subject: `Follow up ${i}` }), REQUESTER, served);
+    assert.ok(p.ok);
+    t += 400;
+    const d = await harness.decide(p.value.id, { approverId: APPROVER, verdict: "approve", payloadHash: p.value.payloadHash });
+    assert.ok(d.ok);
+    requests.push(d.value);
+    t += 1_000;
+  }
+  const report = evaluateApprovalHealth(requests, { fastReviewThresholdMs: 2_000, minSampleSize: 3, nowMs: t });
+  assert.equal(report.decidedCount, 4);
+  assert.equal(report.approvedCount, 4);
+  assert.equal(report.approvalRate, 1);
+  assert.equal(report.fastApprovalCount, 4);
+  assert.equal(report.rubberStampRisk, "high");
+  assert.ok(report.signals.includes("near_100pct_approval_rate"));
+});
+
+test("H24 evaluateApprovalHealth stays low when reviews take time and rejections occur", async () => {
+  const store = createMemoryApprovalStore();
+  let t = 200_000;
+  const harness = createApprovalHarness({ store, log: () => {}, serviceUserId: SERVICE, clock: () => t });
+  const requests = [];
+  for (const verdict of ["approve", "approve", "reject"] as const) {
+    const p = await harness.propose(proposal({ subject: `Review ${verdict}` }), REQUESTER, served);
+    assert.ok(p.ok);
+    t += 8_000;
+    const d = await harness.decide(p.value.id, { approverId: APPROVER, verdict, payloadHash: p.value.payloadHash });
+    assert.ok(d.ok);
+    requests.push(d.value);
+    t += 1_000;
+  }
+  const report = evaluateApprovalHealth(requests, { fastReviewThresholdMs: 2_000, minSampleSize: 3, nowMs: t });
+  assert.equal(report.decidedCount, 3);
+  assert.equal(report.rejectedCount, 1);
+  assert.equal(report.fastApprovalCount, 0);
+  assert.equal(report.medianReviewMs, 8_000);
+  assert.equal(report.rubberStampRisk, "low");
 });

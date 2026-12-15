@@ -1,12 +1,8 @@
 import type { AccessPort } from "../retrieval/types.ts";
 import { isApiName, isFieldList, isRecord, isSalesforceId } from "../retrieval/validate.ts";
+import { resolveSalesforceConfig, type SalesforceConfig } from "./salesforceConfig.ts";
 
-export interface SalesforceConfig {
-  readonly instanceUrl: string;
-  readonly accessToken: string;
-  readonly apiVersion?: string;
-  readonly fetchImpl?: typeof fetch;
-}
+export type { SalesforceConfig };
 
 /**
  * Read-only Salesforce adapter for the access checks.
@@ -22,26 +18,14 @@ export function createSalesforceAccessPort(config: SalesforceConfig): AccessPort
 
 /** SOQL over REST. Validates the host before the token is ever used. */
 export function createRestSoqlRunner(config: SalesforceConfig): SoqlRunner {
-  const base = new URL(config.instanceUrl);
-  if (base.protocol !== "https:" || !base.hostname.endsWith(".salesforce.com")) {
-    throw new Error("instanceUrl must be an https *.salesforce.com host");
-  }
-  if (base.username !== "" || base.password !== "") {
-    throw new Error("instanceUrl must not carry credentials");
-  }
-  if (typeof config.accessToken !== "string" || config.accessToken.length === 0) {
-    throw new Error("accessToken is required");
-  }
-  const apiVersion = config.apiVersion ?? "68.0";
-  if (!/^\d{2}\.0$/.test(apiVersion)) throw new Error("invalid apiVersion");
-  const doFetch = config.fetchImpl ?? fetch;
+  const { origin, accessToken, apiVersion, fetchImpl: doFetch } = resolveSalesforceConfig(config);
 
   async function soql(query: string, signal: AbortSignal): Promise<readonly Record<string, unknown>[]> {
-    const url = new URL(`/services/data/v${apiVersion}/query`, base.origin);
+    const url = new URL(`/services/data/v${apiVersion}/query`, origin);
     url.searchParams.set("q", query);
     const response = await doFetch(url, {
       method: "GET",
-      headers: { Authorization: `Bearer ${config.accessToken}`, Accept: "application/json" },
+      headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
       redirect: "error",
       signal,
     });

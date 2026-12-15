@@ -41,11 +41,14 @@ Implementar o **Approval Harness (Módulo 5)** como a **única via autorizada** 
   - Apoia, mas não substitui, a análise de LGPD e as políticas de governança comercial de quem adota.
   - Trilha de auditoria com evidência de adulteração: cada gravação possui proposta rastreável, hash de integridade, carimbo de data/hora e identificação do aprovador humano.
 - **Negativas:**
-  - Introdução de latência humana no fechamento de ações comerciais (o agente não fecha o ciclo sem um clique humano).
+  - Introdução de latência humana no fechamento de ações comerciais (o agente não fecha o ciclo sem decisão humana).
+  - Risco operacional de fadiga de aprovação (*rubber-stamping* / carimbo automático) se o volume de propostas for alto ou se aprovar virar reflexo mecânico.
   - Custo de infraestrutura para gerenciamento de estado das propostas com TTL, concorrência e idempotência.
-- **Mitigação:**
-  - O SDR/Owner recebe propostas estruturadas e mastigadas, permitindo aprovação em 1 clique via CLI (`pnpm approvals approve <id>`) ou painel integrado.
-  - Reexecuções seguras com busca por `#<id>` eliminam a necessidade de intervenção manual no caso de timeouts de rede.
+- **Mitigação (Gargalo e Anti-Carimbo):**
+  - **Não trava leitura nem fluxo normal:** consultas, priorização e filtragem determinística rodam sem aprovação humana; apenas a fila reduzida de exceções acionáveis (`create_owner_task`) chega ao aprovador.
+  - **Evidência explícita no momento da decisão:** `pnpm approvals show` exibe registro alvo, assunto, descrição e `sourceChunkIds` citados, vinculando a aprovação ao hash exato do conteúdo lido (não a um clique cego).
+  - **Telemetria de saúde e trava opcional de revisão (`src/approval/health.ts`, `pnpm approvals health`):** o harness registra `decidedAt` e `reviewDurationMs` em cada decisão, mede taxa de aprovação e aprovações rápidas (`< 2000ms`) para sinalizar `rubberStampRisk` (`low` / `warning` / `high`), e oferece trava configurável `minReviewMs` (`GINA_MIN_REVIEW_MS`, recusando aprovações instantâneas com `review_too_fast`, sem bloquear rejeições).
+  - Reexecuções seguras com busca por `#<id>` eliminam intervenção manual em caso de timeouts de rede.
 
 ## Referências
 - Pilar 1: A 1ª Lei da Arquitetura: *Trade-offs* Explícitos (Segurança & Controle vs. Autonomia Total)

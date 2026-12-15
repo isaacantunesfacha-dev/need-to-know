@@ -2,6 +2,7 @@
  * The human approval channel. The model never runs this; a person does.
  *
  *   pnpm approvals list
+ *   pnpm approvals health                              # review-time & rubber-stamp risk metrics
  *   pnpm approvals show <requestId>
  *   pnpm approvals approve <requestId> --as <yourUserId> --hash <payloadHash>
  *   pnpm approvals reject  <requestId> --as <yourUserId> --hash <payloadHash>
@@ -19,6 +20,7 @@ import { openLocalBackend } from "../src/adapters/localBackend.ts";
 import { createRestSoqlRunner } from "../src/adapters/salesforceAccessPort.ts";
 import { createEditAccessPort, createTaskWriter } from "../src/adapters/salesforceApproval.ts";
 import { createApprovalHarness, GINA_TASK_PREFIX, requestTag } from "../src/approval/harness.ts";
+import { evaluateApprovalHealth } from "../src/approval/health.ts";
 import { createFileApprovalStore, listApprovals } from "../src/approval/fileStore.ts";
 
 const root = resolve(import.meta.dirname, "..");
@@ -28,10 +30,12 @@ const approvalsPath = resolve(
   process.env["GINA_APPROVALS_FILE"] ?? (backendKind === "local" ? ".gina/local/approvals.json" : ".gina/approvals.json"),
 );
 const store = createFileApprovalStore(approvalsPath);
+const minReviewEnv = Number(process.env["GINA_MIN_REVIEW_MS"] ?? "0");
 const harness = createApprovalHarness({
   store,
   log: (e) => console.error(JSON.stringify(e)),
   serviceUserId: process.env["GINA_SERVICE_USER_ID"] ?? "000000000000000AAA",
+  minReviewMs: Number.isFinite(minReviewEnv) && minReviewEnv > 0 ? minReviewEnv : 0,
 });
 
 const [command, id] = process.argv.slice(2);
@@ -46,6 +50,10 @@ switch (command) {
     for (const r of listApprovals(approvalsPath)) {
       console.log(`${r.id}  ${r.status.padEnd(9)}  ${r.action.whatId}  ${r.action.subject}`);
     }
+    break;
+  }
+  case "health": {
+    console.log(JSON.stringify(evaluateApprovalHealth(listApprovals(approvalsPath)), null, 2));
     break;
   }
   case "show": {
@@ -111,6 +119,6 @@ switch (command) {
     break;
   }
   default:
-    console.error("usage: pnpm approvals list | show <id> | approve|reject <id> --as <userId> --hash <hash> | preview <id> | execute <id> [--live-write with GINA_BACKEND=salesforce]");
+    console.error("usage: pnpm approvals list | health | show <id> | approve|reject <id> --as <userId> --hash <hash> | preview <id> | execute <id> [--live-write with GINA_BACKEND=salesforce]");
     done(2);
 }

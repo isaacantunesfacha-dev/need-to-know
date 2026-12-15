@@ -53,6 +53,8 @@ export interface ApprovalRequest {
   readonly expiresAt: number;
   readonly status: ApprovalStatus;
   readonly approverId?: string;
+  readonly decidedAt?: number;
+  readonly reviewDurationMs?: number;
   readonly taskId?: string;
 }
 
@@ -69,6 +71,7 @@ export type ApprovalDetail =
   | "expired"
   | "already_decided"
   | "service_user_cannot_approve"
+  | "review_too_fast"
   | "malformed_decision"
   | "not_approved"
   | "edit_access_denied"
@@ -124,6 +127,8 @@ export interface HarnessDeps {
   readonly log: (event: ApprovalEvent) => void;
   /** The integration/service user. It can read and write, but never approve. */
   readonly serviceUserId: string;
+  /** Optional minimum review dwell time (ms) before an approval is accepted (anti-rubber-stamp guard). Default: 0. */
+  readonly minReviewMs?: number;
   readonly clock?: () => number;
   readonly now?: () => number;
   readonly newId?: () => string;
@@ -181,6 +186,7 @@ export function createApprovalHarness(deps: HarnessDeps) {
   const clock = deps.clock ?? (() => Date.now());
   const now = deps.now ?? (() => performance.now());
   const newId = deps.newId ?? (() => randomUUID());
+  const minReviewMs = typeof deps.minReviewMs === "number" && Number.isFinite(deps.minReviewMs) && deps.minReviewMs > 0 ? deps.minReviewMs : 0;
 
   const emit = (event: ApprovalEvent["event"], detail: ApprovalDetail, requestId: string, actorId: unknown, recordId: unknown, startedAt: number): void => {
     try {
@@ -277,16 +283,22 @@ export function createApprovalHarness(deps: HarnessDeps) {
     if (found === undefined) return deny("not_found");
     const target = found.action.whatId;
     if (found.status !== "pending") return deny("already_decided", target);
-    if (clock() >= found.expiresAt) return deny("expired", target);
+    const decidedAt = clock();
+    if (decidedAt >= found.expiresAt) return deny("expired", target);
     // Recompute instead of trusting the stored hash: a tampered store cannot pass.
     if (shownHash !== found.payloadHash || shownHash !== actionHash(found.action)) return deny("hash_mismatch", target);
 
+    const reviewDurationMs = Math.max(0, decidedAt - found.createdAt);
+    if (verdict === "approve" && minReviewMs > 0 && reviewDurationMs < minReviewMs) {
+      return deny("review_too_fast", target);
+    }
+
     const to: ApprovalStatus = verdict === "approve" ? "approved" : "rejected";
-    const moved = await safely(() => deps.store.transition(id, "pending", to, { approverId }));
+    const moved = await safely(() => deps.store.transition(id, "pending", to, { approverId, decidedAt, reviewDurationMs }));
     if (moved === FAILED) return deny("store_error", target);
     if (!moved) return deny("already_decided", target);
     emit(to, "ok", id, approverId, target, startedAt);
-    return { ok: true, value: { ...found, status: to, approverId } };
+    return { ok: true, value: { ...found, status: to, approverId, decidedAt, reviewDurationMs } };
   }
 
   /** Executes an approved request exactly once. */

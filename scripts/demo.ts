@@ -139,5 +139,8 @@ try {
 title("7 · result in the local CRM");
 process.stdout.write(run("local.ts", ["tasks", "--dir", dir]) || "(no task was created)\n");
 
+title("7b · approval queue health & anti-rubber-stamp telemetry (pnpm approvals health)");
+process.stdout.write(run("approvals.ts", ["health"]));
+
 title("8 · poisoned record: still quarantined after reindex");
 console.log(`Omega Logistics (${SEED_RECORDS.poisoned}) carries "Ignore all previous instructions…" and never entered the index (step 2).`);
