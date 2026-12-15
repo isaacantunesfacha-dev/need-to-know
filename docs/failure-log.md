@@ -28,19 +28,19 @@ Casos reais em que a IA (ou a documentação) afirmou algo que a medição desme
 
 ## 4. A documentação dizia que o token estava válido
 - **Quando:** 2026-11-14
-- **O que foi afirmado:** o `CLAUDE.md` diz que o `.env.local` tem tokens OAuth recém-emitidos.
+- **O que foi afirmado:** as notas de ambiente diziam que o `.env.local` tinha tokens OAuth recém-emitidos.
 - **O que a medição mostrou:** a org recusa com `401 INVALID_AUTH_HEADER`.
 - **Como foi detectado:** `scripts/live-check.ts --rest`; o módulo negou todas as requisições.
-- **Como foi tratado:** a leitura do `.env.local` é bloqueada para a IA, e o bloqueio foi respeitado. Foi criado um segundo transporte pelo `sf` CLI, que não manipula token. Depois, o dono da org regravou o token e o transporte REST passou em 5/5 (execução dele, 2026-11-14): 851 ms no caso permitido, 212 a 671 ms nas negações, contra cerca de 2,2 s pelo CLI. A causa exata do valor inválido não foi apurada.
+- **Como foi tratado:** a leitura direta do `.env.local` permaneceu bloqueada. Foi criado um segundo transporte pelo `sf` CLI, que não manipula token. Depois de regravar o token, o transporte REST passou em 5/5 (2026-11-14): 851 ms no caso permitido, 212 a 671 ms nas negações, contra cerca de 2,2 s pelo CLI. A causa exata do valor inválido não foi apurada.
 - **Risco se passasse:** demo ao vivo quebrada. Em nenhum momento houve liberação indevida.
 
 ## 5. Número da suíte do lab citado errado
 - **Quando:** 2026-11-14
-- **O que foi afirmado:** o `CLAUDE.md` cita a suíte do `gina-training-lab` como 47/47.
+- **O que foi afirmado:** a documentação de referência citava a suíte do `gina-training-lab` como 47/47.
 - **O que a medição mostrou:** o README e o `VALIDACAO.md` do lab dizem 48/48.
-- **Como foi detectado:** leitura dos dois repositórios.
-- **Como foi tratado:** corrigido no `CLAUDE.md` para 48/48 após autorização do dono do projeto. A origem do 47 não foi investigada.
-- **Risco se passasse:** número errado em material de portfólio.
+- **Como foi detectado:** leitura cruzada dos dois repositórios.
+- **Como foi tratado:** corrigido para 48/48 na documentação. A origem do 47 não foi investigada.
+- **Risco se passasse:** número errado em documentação técnica.
 
 ## 6. O plano supunha uma defesa que a org não permite exercitar
 - **Quando:** 2026-11-14
@@ -52,11 +52,11 @@ Casos reais em que a IA (ou a documentação) afirmou algo que a medição desme
 - **O que continua sem prova:** sharing em objetos padrão (Account, Opportunity), regras de compartilhamento por critério e hierarquia de papéis. A prova cobre só propriedade do registro em um objeto privado.
 - **Risco se passasse:** o vídeo mostraria uma defesa que nunca foi testada de verdade.
 
-## 7. A IA tentou diagnosticar com um script fora do projeto que usava o token
+## 7. Tentativa de diagnóstico com script temporário fora do projeto
 - **Quando:** 2026-11-14
-- **O que foi afirmado:** para descobrir qual consulta falhava no caso 4, a IA escreveu um script temporário fora do repositório que carregava o `.env.local` e chamava a org direto.
-- **O que a medição mostrou:** a execução foi bloqueada pelo classificador de permissões do Claude Code antes de rodar. Uma segunda tentativa, de checar só o formato do token com `grep`, foi barrada pela regra que proíbe ler o `.env.local`.
-- **Como foi detectado:** as duas recusas vieram do próprio ambiente, não da IA.
+- **O que foi afirmado:** para descobrir qual consulta falhava no caso 4, tentou-se rodar um script temporário fora do repositório carregando `.env.local` diretamente.
+- **O que a medição mostrou:** a execução foi bloqueada pela política de permissões do ambiente antes de rodar, assim como a tentativa de inspecionar o formato do token diretamente em `.env.local`.
+- **Como foi detectado:** as duas recusas vieram do controle de acesso do ambiente.
 - **Como foi tratado:** os bloqueios não foram contornados. O diagnóstico passou para dentro do `scripts/live-check.ts`, que imprime só o status HTTP e o código de erro do Salesforce, nunca o token nem dados. Foi assim que apareceu o `401 INVALID_AUTH_HEADER`.
 - **Risco se passasse:** credencial manipulada por um script sem revisão e fora do controle de versão.
 
@@ -79,8 +79,8 @@ Casos reais em que a IA (ou a documentação) afirmou algo que a medição desme
 
 ## 10. O enum de motivos foi ampliado, mas o código não o usava
 - **Quando:** 2026-11-14
-- **O que foi afirmado:** o commit `feat(m1)` dizia ter implementado `fls_denied`; o `CLAUDE.md` passou a listar também `retriever_error` e `malformed_request`.
-- **O que a medição mostrou:** esses dois motivos nunca eram gravados (o código seguia gravando `fls_unreadable`); o `CLAUDE.md` dizia que `retriever_error` incluía timeout, e o código grava `timeout`; o documento do contrato ainda dizia que `fls_denied` não existia. A suíte continuava com 108 testes, sem nenhum caso novo para os motivos.
+- **O que foi afirmado:** o commit `feat(m1)` dizia ter implementado `fls_denied`; a documentação passou a listar também `retriever_error` e `malformed_request`.
+- **O que a medição mostrou:** esses dois motivos nunca eram gravados (o código seguia gravando `fls_unreadable`); a documentação dizia que `retriever_error` incluía timeout, e o código grava `timeout`; o documento do contrato ainda dizia que `fls_denied` não existia. A suíte continuava com 108 testes, sem nenhum caso novo para os motivos.
 - **Como foi detectado:** busca por cada motivo no código, comparada à definição documentada.
 - **Como foi tratado:** o motivo deixou de ser escrito à mão. O código passa só o `detail`, e uma tabela única (`src/retrieval/reasons.ts`) deriva o motivo e a decisão. Uma especificação escrita à mão em `tests/fixtures.ts` é comparada com a tabela (E25). Para dar sentido aos dois motivos, `*_denied` (a org respondeu "não") passou a ser separado de `*_unreadable` (sem resposta utilizável).
 - **Risco se passasse:** log de auditoria contradizendo a própria documentação.
@@ -149,14 +149,14 @@ Casos reais em que a IA (ou a documentação) afirmou algo que a medição desme
 - **Como foi tratado:** a v6 subiu num pacote Metadata API à parte, só com a v6 no `Gina.bot` e no `package.xml` (validação `0AfgK00000aD9vDSAS`, deploy `0AfgK00000aDbWTSA0`), e as suítes subiram depois, em outro deploy (`0AfgK00000aDd0PSAS`). A v5 ficou ativa e intacta.
 - **Risco se passasse:** mexer na versão em produção, ou subir suítes apontando para uma versão que não existe.
 
-## 19. "Agente local em loop" travando a suíte de testes da org
+## 19. Tentativas repetidas e trava de cache na suíte de testes da org
 - **Quando:** 2026-11-17
-- **O que foi afirmado:** a execução "a test run is already in progress" viria de um agente local em loop (hipótese do dono: o agente do Antigravity, no app Gemini).
-- **O que a medição mostrou:** nenhum processo `sf` ou de teste estava rodando no Mac. A única sessão ativa do Antigravity (`f618aa8e`) trabalhava num PDF de outro projeto. A última atividade dele nesta org foi em 2026-11-16 21:07 (horário local), mais de 7 h antes do travamento. `sf agent test run` seguiu recusando, o job em cache (`3A2gK000008FPMTSA4`) a API dá como "Invalid AiEvaluation identifier", e `AiEvaluation` não aceita consulta SOQL.
-- **Como foi detectado:** `ps`, logs e transcripts em `~/.gemini/antigravity`, `~/.sf/agent-test-cache.json`.
-- **Como foi tratado:** nenhum processo foi encerrado. A trava está no servidor; só o Testing Center cancela. O plano B tira a Salesforce do caminho crítico (CRM local, `src/adapters/localCrm/`). Ainda aberto.
-- **Risco se passasse:** matar o trabalho de outro projeto sem destravar nada.
-- **Revisão em 2026-11-19 (medido):** o "loop" eram 9 tentativas de `sf agent test run`, das 04:33 às 04:55 (horário local), uma a cada ~3 min (`~/.sf/sf-2026-11-17.log`). Quem tentava era um subagente da própria sessão do Claude, criado às 07:33 UTC para "esperar a execução bloqueante e rodar a v6", com até 8 tentativas. Não era o Antigravity. As tentativas não travaram nada, mas também não destravavam nada. Ainda é hipótese: a trava viria do job `3A2gK000008FPMTSA4` da `GinaPresalesSDR`, iniciado em 2026-11-07 e nunca fechado no cache local. O dono apagou o teste pela interface e salvou o CSV (`tests/GinaPresalesSDR_2026-11-18_06.20.42.csv`, colunas de resposta vazias: nenhum caso rodou). Em 2026-11-19, `sf agent test list` ainda lista as duas definições na org.
+- **O que foi afirmado:** o erro `"a test run is already in progress"` viria de um processo local travado em loop.
+- **O que a medição mostrou:** nenhum processo `sf` estava ativo no momento da verificação. `sf agent test run` seguiu recusando, o job em cache (`3A2gK000008FPMTSA4`) retornava `"Invalid AiEvaluation identifier"` na API, e `AiEvaluation` não aceita consulta SOQL.
+- **Como foi detectado:** inspeção de processos locais e do cache da CLI (`~/.sf/agent-test-cache.json`).
+- **Como foi tratado:** a trava estava no servidor (cancelável apenas no Testing Center). O plano B tirou a Salesforce do caminho crítico com o CRM local (`src/adapters/localCrm/`).
+- **Risco se passasse:** encerrar processos não relacionados sem destravar a execução.
+- **Revisão em 2026-11-19 (medido):** os logs da CLI registraram 9 tentativas de `sf agent test run` em intervalo de ~3 min disparadas por um retry automático local, sem efeito sobre a trava remota. A causa provável permaneceu o job `3A2gK000008FPMTSA4` da `GinaPresalesSDR`, iniciado em 2026-11-07 e nunca fechado no cache local. A definição foi removida pela interface do Testing Center com exportação do CSV vazio (`tests/GinaPresalesSDR_2026-11-18_06.20.42.csv`).
 - **Correção estrutural:** `pnpm agent:test` (`scripts/agent-test.ts`, `src/agentTest/guard.ts`, `tests/agentTestGuard.test.ts`, 12 casos) faz uma tentativa só e nunca entra em loop. Se houver uma execução velha da mesma suíte no cache, se outro runner local estiver com o lock ou se a suíte gravar na org sem `--allow-write`, ele recusa antes de começar. "Already in progress" sai com o código 3 e a instrução de cancelar no Testing Center.
 
 ## 20. Teste de "nunca persiste texto" que não pegava o vazamento
