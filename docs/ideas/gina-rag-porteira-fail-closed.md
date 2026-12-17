@@ -36,7 +36,7 @@ Fora desta etapa: Trust Layer, avaliador, approval harness, MCP e todo o visual.
 
 ## Not Doing (and Why)
 - **Quatro frentes em paralelo:** o vídeo e o mapa precisam dos números medidos, e a prova pedida é demo real.
-- **Reconstruir o que integrações proprietárias de terceiros já fazem:** está fora do escopo do projeto.
+- **Reconstruir o que o plugin Salesforce in Claude faz:** está fora do escopo no `CLAUDE.md`.
 - **Mapa com métricas ilustrativas:** só entra número que a suíte ou o live-check mediu.
 - **Diorama e animação 3D antes do render de estúdio aprovado:** evita animar um modelo que ainda não parece a Gina.
 - **MCP gateway agora:** vem por último, quando os módulos existirem.

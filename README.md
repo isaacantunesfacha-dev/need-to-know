@@ -60,7 +60,7 @@ It seeds a local reference CRM, indexes it, and asks the same question over MCP 
 ```sh
 pnpm local ask --as restricted "who is evaluating Service Cloud?"
 pnpm local edit 001LOCAL0000001AAA Description="…" && pnpm local reindex
-pnpm mcp              # MCP server for any MCP client (GINA_USER_ID=…)
+pnpm mcp          # MCP server for Claude Code or any client (GINA_USER_ID=…)
 pnpm approvals        # the human channel (list | show | approve | reject | execute | health)
 ```
 
