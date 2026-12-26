@@ -7,9 +7,9 @@ import { test } from "node:test";
 import { createApprovalHarness, type TaskDraft } from "../src/approval/harness.ts";
 import { createFileApprovalStore } from "../src/approval/fileStore.ts";
 import { chunkHash } from "../src/contract/vectorRecord.ts";
-import { createGateway, MAX_REMEMBERED_RETRIEVALS, TOOLS } from "../src/mcp/gateway.ts";
+import { type ToolRefusal, createGateway, MAX_REMEMBERED_RETRIEVALS, TOOLS } from "../src/mcp/gateway.ts";
 import { handleMessage, serveStdio } from "../src/mcp/stdio.ts";
-import type { AccessPort } from "../src/retrieval/types.ts";
+import type { AccessPort, AuditEntry } from "../src/retrieval/types.ts";
 import type { InjectionClassifier } from "../src/trust/classifier.ts";
 import { indexRow, POLICY } from "./fixtures.ts";
 
@@ -30,7 +30,7 @@ const live: Record<string, Record<string, unknown>> = {
 const rowFor = (recordId: string) =>
   indexRow({ recordId, chunkId: `Account.${recordId}`, chunkHash: chunkHash("Account", recordId, ["Name"], live[recordId] ?? {}) });
 
-function setup(over: { classifier?: InjectionClassifier; access?: AccessPort; rows?: unknown[] } = {}) {
+function setup(over: { audit?: (entry: AuditEntry) => void; auditRefusal?: (event: ToolRefusal) => void | Promise<void>; classifier?: InjectionClassifier; access?: AccessPort; rows?: unknown[] } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "gina-gw-"));
   const store = createFileApprovalStore(join(dir, "approvals.json"));
   const harness = createApprovalHarness({ store, log: () => {}, serviceUserId: SERVICE });
@@ -50,7 +50,8 @@ function setup(over: { classifier?: InjectionClassifier; access?: AccessPort; ro
     classifier: over.classifier ?? { id: "fake", classify: async (t) => ({ injection: /ignore all previous/i.test(t) }) },
     harness,
     getApproval: (id) => store.get(id),
-    audit: () => {},
+    auditRefusal: over.auditRefusal ?? (() => {}),
+    audit: over.audit ?? (() => {}),
   });
   return { gateway, harness, store, seenUsers, dir };
 }
@@ -232,4 +233,84 @@ test("W14 file store: a stale lock is broken, a corrupt file fails closed", asyn
     ok: false,
     detail: "store_error",
   });
+});
+
+test("refusals use server identity and one correlated event without caller content", async () => {
+  const events: ToolRefusal[] = [];
+  const { gateway } = setup({ auditRefusal: (event) => { events.push(event); } });
+  const secret = "private-canary";
+  const input = { userId: secret, query: secret, requestId: secret, retrievalId: secret };
+  for (const [name, reason] of [
+    [secret, "unknown_tool"],
+    ["gina_propose_owner_task", "unknown_retrieval"],
+    ["gina_approval_status", "not_found"],
+  ] as const) {
+    const result = await gateway.call(name, input);
+    const correlationId = result.structured["correlationId"];
+    assert.match(String(correlationId), /^[a-f0-9-]{36}$/);
+    assert.deepEqual(events.at(-1), {
+      event: "mcp_tool_refused", tool: name === secret ? "unknown" : name,
+      reason, userId: SERVER_USER, correlationId,
+    });
+  }
+  assert.equal(events.length, 3);
+  assert.equal(new Set(events.map((e) => e.correlationId)).size, 3);
+  assert.ok(!JSON.stringify(events).includes(secret));
+});
+
+test("structured read denial is audited, successful calls are not refusals", async () => {
+  const events: ToolRefusal[] = [];
+  const { gateway } = setup({ auditRefusal: (e) => { events.push(e); } });
+  await retrieve(gateway);
+  const denied = await gateway.call("gina_retrieve", { query: "" });
+  assert.equal(denied.isError, false);
+  assert.equal(denied.structured["status"], "denied");
+  assert.equal(events.length, 1);
+  assert.equal(events[0]?.reason, denied.structured["reason"]);
+  assert.equal(events[0]?.correlationId, denied.structured["correlationId"]);
+});
+
+test("audit sink failure preserves refusal and never returns diagnostic text", async () => {
+  const { gateway } = setup({ auditRefusal: async () => { throw new Error("private-canary"); } });
+  const denied = await gateway.call("gina_approval_status", {});
+  assert.equal(denied.isError, true);
+  assert.equal(denied.structured["error"], "malformed_request");
+  assert.ok(!JSON.stringify(denied).includes("private-canary"));
+});
+
+test("the same query after field revocation records a field denial without refusing the tool call", async () => {
+  let readable = true;
+  const checks: boolean[] = [];
+  const attempts: ToolRefusal[] = [];
+  const reads: AuditEntry[] = [];
+  const { gateway } = setup({
+    access: {
+      entityReadable: async () => true,
+      fieldsAccessible: async (_user, _object, fields) => {
+        checks.push(readable);
+        return Object.fromEntries(fields.map((field) => [field, readable]));
+      },
+      recordReadable: async () => true,
+      recordBelongsTo: async () => true,
+    },
+    audit: (entry) => { reads.push(entry); },
+    auditRefusal: (event) => { attempts.push(event); },
+  });
+  const request = { query: "Account name" };
+  const first = await gateway.call("gina_retrieve", request);
+  assert.equal(first.structured["status"], "ok");
+  assert.match(String(first.structured["context"]), /Edge/);
+  assert.equal(attempts.length, 0);
+
+  readable = false;
+  const second = await gateway.call("gina_retrieve", request);
+  assert.deepEqual(checks, [true, false]);
+  assert.equal(second.isError, false);
+  assert.equal(second.structured["status"], "ok");
+  assert.deepEqual(second.structured["denied"], { fls_denied: 1 });
+  assert.equal(reads.filter((r) => r.decision === "deny" && r.reason === "fls_denied").length, 1);
+  assert.equal(attempts.length, 0);
+  assert.deepEqual(second.structured["chunks"], []);
+  assert.equal(second.structured["context"], "");
+  assert.doesNotMatch(JSON.stringify([second, reads]), /Edge|Account name/);
 });

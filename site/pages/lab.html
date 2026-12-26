@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Decision Lab | Gina</title>
+<meta name="description" content="Five fictional requests reach Gina. Read the evidence and decide whether the task should run, wait, close, go back for review or be blocked.">
+<meta property="og:title" content="Decision Lab | Gina">
+<meta property="og:description" content="Five fictional requests reach Gina. Read the evidence and decide whether the task should run, wait, close, go back for review or be blocked.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gina">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fbfbf4">
+<link rel="icon" href="assets/gina.svg">
+<link rel="stylesheet" href="gina.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="site" aria-label="Main">
+<a href="intro.html">home</a>
+<a href="index.html">how it works</a>
+<a href="desk.html">desk</a>
+<a href="lab.html" aria-current="page">decision lab</a>
+<a href="index.html#audit">audit</a>
+</nav>
+<main id="main" class="wrap">
+<div class="lab-top">
+ <div><h1 class="says hello">what should I do?</h1><p class="quiet-text" id="intro"></p></div>
+ <div class="tabs" role="group" aria-label="Choose a set of cases"><button type="button" id="approvals">Task approvals</button><button type="button" id="routes">Recorded routes</button></div>
+</div>
+<ol class="progress" id="progress" aria-label="Progress"></ol>
+<div class="window-app" id="case">
+<div class="app-bar"><p class="says" id="line"></p><span class="state" id="state" data-state="listening">Listening</span></div>
+<div class="case">
+ <figure class="scene" id="judge" data-gina="listening" data-set><img src="assets/gina.svg" width="400" height="500" alt="Gina waits for your decision."></figure>
+ <article aria-labelledby="question">
+  <div class="sheet-head"><h2 id="count" class="numbers"></h2><span class="small quiet-text" id="kind"></span></div>
+  <h3 class="question" id="question" tabindex="-1"></h3>
+  <dl class="fields evidence" id="evidence"></dl>
+ </article>
+ <div class="decide">
+  <div class="choices" id="choices" role="group" aria-label="Your decision"></div>
+ </div>
+ <div class="outcome">
+  <div class="verdict note" id="verdict" role="status" tabindex="-1" hidden></div>
+  <button class="btn" id="next" type="button" hidden></button>
+ </div>
+</div>
+</div>
+<noscript><p class="lead">The Decision Lab needs JavaScript. <a href="index.html#approval">Read how approvals work</a> instead.</p></noscript>
+</main>
+<footer class="foot">
+<a href="index.html#isaac">meet Isaac</a>
+<a href="executive.html">executive brief</a>
+<a href="system.html">design system</a>
+<button class="pause" data-motion type="button" hidden>pause animation</button>
+</footer>
+<script src="gina-art.js"></script>
+<script src="gina-sets.js"></script>
+<script src="gina.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

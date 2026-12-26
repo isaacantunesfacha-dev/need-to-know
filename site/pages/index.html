@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gina | AI access checks for CRM teams</title>
+<meta name="description" content="See how Gina checks CRM permissions before an AI agent reads a private note. Request a 30-minute access audit call for your Salesforce or HubSpot team.">
+<meta property="og:title" content="Gina | AI access checks for CRM teams">
+<meta property="og:description" content="See how Gina checks CRM permissions before an AI agent reads a private note. Request a 30-minute access audit call for your Salesforce or HubSpot team.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gina">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fbfbf4">
+<link rel="icon" href="assets/gina.svg">
+<link rel="stylesheet" href="gina.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Gina CRM access audit", "serviceType": "AI agent security audit", "description": "Review CRM field access, approval rules and blocked requests for one AI workflow. Receive a prioritized remediation plan.", "provider": {"@type": "Person", "name": "Isaac Antunes", "jobTitle": "AI Engineer"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="site" aria-label="Main">
+<a href="intro.html">home</a>
+<a href="index.html" aria-current="page">how it works</a>
+<a href="desk.html">desk</a>
+<a href="lab.html">decision lab</a>
+<a href="index.html#audit">audit</a>
+</nav>
+<main id="main">
+<section class="yard" aria-labelledby="title">
+<div class="wrap"><h1 id="title">Your AI agent may be reading notes your sales rep can’t.</h1>
+<p class="lead">Gina checks what the person asking can see in the CRM. Only those fields reach the AI model.</p></div>
+<figure class="scene" id="gate" data-gina="listening" data-meadow="open"><img src="assets/gina.svg" width="400" height="500" alt="Gina sits on top of the window, between the CRM record and the AI model."></figure>
+<div class="wrap">
+<div class="window-app" id="scenario">
+ <div class="app-bar"><p class="says" id="line">ready when you are.</p><span class="state" id="readState" data-state="listening">Listening</span></div>
+ <div class="ask">
+  <p><small>Maya, sales rep, asks the AI agent</small>“What should I know before I call Orchard Supply?”</p>
+  <button class="btn" id="ask" type="button">Ask</button>
+ </div>
+ <div class="split">
+ <article aria-labelledby="crmTitle">
+  <div class="sheet-head"><h2 id="crmTitle">What Maya sees</h2><span class="small quiet-text">Orchard Supply, CRM</span></div>
+  <dl class="fields">
+   <div><dt>Industry</dt><dd>Grocery wholesale</dd></div>
+   <div><dt>Open order</dt><dd>40 crates, due Friday</dd></div>
+   <div><dt>Renewal</dt><dd>March 12</dd></div>
+   <div><dt>Private note</dt><dd id="crmNote">Comparing two suppliers.</dd></div>
+  </dl>
+  <label class="switch">Maya can read the private note<input id="noteAccess" type="checkbox" role="switch" checked></label>
+ </article>
+ <article aria-labelledby="modelTitle">
+  <div class="sheet-head"><h2 id="modelTitle">What the AI model gets</h2><span class="small quiet-text" id="run">No request yet</span></div>
+  <p class="empty" id="empty">Ask Maya’s question to see which fields go through.</p>
+  <dl class="fields" id="context" hidden>
+   <div><dt>Industry</dt><dd>Grocery wholesale</dd></div>
+   <div><dt>Open order</dt><dd>40 crates, due Friday</dd></div>
+   <div><dt>Renewal</dt><dd>March 12</dd></div>
+   <div><dt>Private note</dt><dd id="modelNote"></dd></div>
+  </dl>
+ </article>
+ </div>
+<dl class="receipt numbers">
+ <div><dt>Search </dt><dd id="search">not run</dd></div>
+ <div><dt>Fields shared </dt><dd id="shared">0</dd></div>
+ <div><dt>Fields withheld </dt><dd id="withheld">0</dd></div>
+</dl>
+</div>
+<p class="lesson" id="lesson" role="status">A simulation with fictional records. It runs in your browser and connects to no CRM.</p>
+<noscript><p class="lesson">Turn on JavaScript to try the simulation, or <a href="assets/Simulation.mp4">watch the 30-second recording</a>. In it, a rep reads a private note, loses access and asks again. Gina withholds the note the second time.</p></noscript>
+</div>
+</section>
+
+<section class="section wrap two" id="benefits" aria-labelledby="howTitle">
+<figure class="scene plate" data-gina="listening" data-set><img src="assets/gina.svg" width="400" height="500" alt="Gina sits under a full moon and listens."></figure>
+<div class="stack">
+ <p class="says">I read it again.</p>
+ <span class="state" data-state="listening">Listening</span>
+ <h2 id="howTitle">She checks when the question is asked.</h2>
+ <p>Many AI assistants check permissions once, when records are copied into a search index. Then people change roles and lose access, and the index still remembers.</p>
+ <p>Gina’s index holds no record text. She reads each field again for the person asking. If she can’t confirm access, the field stays out.</p>
+<ol class="path stack" aria-label="How a question reaches the model">
+ <li><b>Maya asks a question</b>The agent finds records that might help.</li>
+ <li class="gate"><b>Gina checks Maya’s access</b>To the record, and to each field on it.</li>
+ <li><b>The CRM supplies those fields</b>Read again now, never from an old copy.</li>
+ <li><b>The model writes the answer</b>From the fields Maya can read.</li>
+</ol>
+ <a class="go" href="https://github.com/isaacantunesfacha-dev/need-to-know"><span>Read the access rules on GitHub</span><span aria-hidden="true">→</span></a>
+</div>
+</section>
+
+<section class="section wrap" aria-labelledby="whoTitle">
+<h2 id="whoTitle">Who can see it, and who decides</h2>
+<div class="table below" tabindex="0" role="region" aria-label="Access by person">
+<table class="access">
+<thead><tr><td></td><th scope="col">Maya, sales rep</th><th scope="col">Theo, account owner</th><th scope="col">AI model, asking for Maya</th></tr></thead>
+<tbody>
+<tr><th scope="row">Read order and renewal</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+<tr><th scope="row">Read the private note</th><td data-note>Yes</td><td class="yes">Yes</td><td data-note>Yes</td></tr>
+<tr><th scope="row">Draft a follow-up task</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes, as a draft</td></tr>
+<tr><th scope="row">Approve that task</th><td class="no">No</td><td class="yes">Yes</td><td class="no">Never</td></tr>
+</tbody></table>
+</div>
+</section>
+
+<section class="night section" id="approval" aria-labelledby="yesTitle">
+<div class="wrap desk">
+<div class="stack">
+<h2 id="yesTitle">A yes covers one exact task.</h2>
+<p class="lead">Theo approves the wording he sees. Gina checks access once more before the task is created.</p>
+ <div class="sheet" id="task" role="group" aria-label="Try a task approval">
+  <div class="sheet-head"><h3>Follow-up task</h3><span class="small quiet-text">Simulation</span></div>
+  <p class="task">Call Orchard Supply to confirm Friday’s delivery.</p>
+  <ol class="ladder" id="ladder"><li>Draft</li><li>Approved by Theo</li><li>Access checked again</li><li>Task created</li></ol>
+  <p class="result" id="taskResult" role="status" tabindex="-1"></p>
+  <div class="controls">
+   <label class="switch" id="writeRow" hidden>Maya can create tasks<input id="writeAccess" type="checkbox" role="switch" checked></label>
+   <div class="row" id="decide"><button class="btn" id="approve" type="button">Approve as Theo</button><button class="btn outline" id="decline" type="button">Decline</button></div>
+   <div class="row"><button class="btn" id="commit" type="button" hidden>Run the last check</button><button class="btn outline" id="again" type="button" hidden>Start over</button></div>
+  </div>
+ </div>
+<p id="lab"><a class="go" href="lab.html"><span>Take five cases in the Decision Lab</span><span aria-hidden="true">→</span></a></p>
+</div>
+ <div class="window">
+  <p class="says" id="taskLine">I wrote a draft. it’s your call.</p>
+  <figure class="scene plate" id="clerk" data-gina="review" data-set><img src="assets/gina-review.svg" width="400" height="500" alt="Gina reviews the draft task."></figure><span class="state" id="taskState" data-state="review">Review</span>
+ </div>
+</div>
+</section>
+
+<section class="section wrap" id="proof" aria-labelledby="proofTitle">
+<h2 id="proofTitle">What’s been tested, and what hasn’t</h2>
+<p class="lead quiet-text">These tests run offline with fictional records. They can’t predict how your live setup will behave.</p>
+<div class="proof">
+<table>
+<thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">What it leaves open</th></tr></thead>
+<tbody class="numbers">
+<tr><th scope="row">Restricted text reaching the model, 36 permission scenarios</th><td>0 leaks</td><td>A misconfigured integration could still expose data.</td></tr>
+<tr><th scope="row">Full local test suite, December 26, 2026</th><td>336 of 336</td><td>It covers the scenarios in this version and no others.</td></tr>
+<tr><th scope="row">Hidden instructions caught in retrieved text, five runs on a fixed set</th><td>76 to 81%</td><td>An attacker who adapts does better. In one red-team round, about 76 to 78% of their attempts got through.</td></tr>
+<tr><th scope="row">Agentforce routing, a separate test</th><td>2 of 5</td><td>Discovery, pricing and consent questions went to the wrong place. Replies came back in Portuguese to English prompts.</td></tr>
+</tbody></table>
+</div>
+<div class="proof">
+<details><summary>Can Gina take back something already shared?</summary><p>No. Revoking access stops the next read. It can’t erase a note someone copied or exported.</p></details>
+<details><summary>What still needs work before a live deployment?</summary><p>Task approvals run locally today. A deployment needs a gateway and checks against your actual CRM. Refused tool calls are logged with a reference ID, but log delivery can fail and production retention is undecided.</p></details>
+<details><summary>Can an AI agent see fields a rep can’t?</summary><p>It depends on whose identity fetches the record. Send the same request as a manager and as a sales rep, then compare what reached the model.</p></details>
+</div>
+</section>
+
+<section class="section wrap two" id="isaac" aria-labelledby="isaacTitle">
+<h2 id="isaacTitle">I test what your AI agent can see and do.</h2>
+<div class="stack">
+ <p class="lead">I’m Isaac Antunes, an AI engineer. I’ve worked in CRM operations, where a missed handoff can leave a customer waiting.</p>
+ <p>In an audit, I trace one customer request across teams. I check who can see the record, who owns the next step and what happens if permissions change after approval.</p>
+ <p><a class="go" href="https://github.com/isaacantunesfacha-dev/gina-training-lab"><span>Gina’s decision tests on GitHub</span><span aria-hidden="true">→</span></a><br>
+ <a class="go" href="https://github.com/isaacantunesfacha-dev/gina-crm"><span>The CRM lifecycle project on GitHub</span><span aria-hidden="true">→</span></a><br>
+ <a class="go" href="https://gina-intell.vercel.app/en"><span>Gina’s first interactive labs</span><span aria-hidden="true">→</span></a></p>
+</div>
+</section>
+
+<section class="night section" id="audit" aria-labelledby="auditTitle">
+<div class="wrap two">
+<div class="stack">
+ <h2 id="auditTitle">Find the gaps before rollout.</h2>
+ <p class="lead">Bring one workflow to a 30-minute call. We’ll agree on what to test. Leave customer data out of it.</p>
+ <h3>What the audit includes</h3>
+ <ul class="list">
+  <li>A map of who can read or edit each field in scope</li>
+  <li>Five documented examples of blocked access, with evidence from controlled tests</li>
+  <li>A plan that says what to fix first</li>
+  <li>A technical report and an executive summary</li>
+ </ul>
+ <p>The audit is priced separately. You’ll get the scope, timeline and fee in writing before you commit.</p>
+</div>
+<form id="booking" class="sheet" method="post" action="/api/contact" novalidate aria-labelledby="callTitle">
+ <h3 id="callTitle">Talk to Isaac</h3>
+ <label class="field">Name<input name="fullName" autocomplete="name" required maxlength="90" pattern=".*\S.*" data-issue="nameIssue"><span class="issue" id="nameIssue" hidden>Enter your name.</span></label>
+ <label class="field">Work email<input type="email" name="email" autocomplete="email" required maxlength="180" data-issue="emailIssue"><span class="issue" id="emailIssue" hidden>Enter an email address, like name@company.com.</span></label>
+ <label class="field">Company (optional)<input name="company" autocomplete="organization" maxlength="120"></label>
+ <div class="sr" aria-hidden="true"><label>Leave this empty<input name="leaveEmpty" tabindex="-1" autocomplete="off"></label></div>
+ <button class="btn" id="send" type="submit" aria-describedby="emailNote">Ask for a call</button>
+ <p id="emailNote" class="small quiet-text">Isaac gets your details by email and replies to arrange the call. You can also write to <a id="address" href="mailto:hello@getsocialhubos.com">hello@getsocialhubos.com</a>.</p>
+ <p id="sent" class="note ok sent" role="status" tabindex="-1">Your request was sent. Isaac will reply to your work email.</p>
+ <div id="emailFallback" class="stack" hidden>
+  <p class="note stop" id="problem" role="alert"></p>
+  <textarea readonly rows="6" id="draft" aria-label="Email draft"></textarea>
+  <div class="row"><a class="btn outline" id="openDraft" href="#audit">Open in your email app</a><button type="button" class="btn outline" id="copyDraft">Copy the draft</button></div>
+ </div>
+</form>
+</div>
+</section>
+</main>
+<footer class="foot">
+<a href="index.html#isaac">meet Isaac</a>
+<a href="executive.html">executive brief</a>
+<a href="system.html">design system</a>
+<button class="pause" data-motion type="button" hidden>pause animation</button>
+</footer>
+<script src="gina-art.js"></script>
+<script src="gina-sets.js"></script>
+<script src="gina.js"></script>
+<script src="landing.js"></script>
+</body>
+</html>

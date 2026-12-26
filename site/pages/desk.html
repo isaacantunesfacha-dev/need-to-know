@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gina’s desk | AI access checks for CRM teams</title>
+<meta name="description" content="Open four requests on Gina’s desk. See what she shares, what waits for a person and what she stops.">
+<meta property="og:title" content="Gina’s desk | AI access checks for CRM teams">
+<meta property="og:description" content="Open four requests on Gina’s desk. See what she shares, what waits for a person and what she stops.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gina">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fbfbf4">
+<link rel="icon" href="assets/gina.svg">
+<link rel="stylesheet" href="gina.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="site" aria-label="Main">
+<a href="intro.html">home</a>
+<a href="index.html">how it works</a>
+<a href="desk.html" aria-current="page">desk</a>
+<a href="lab.html">decision lab</a>
+<a href="index.html#audit">audit</a>
+</nav>
+<main id="main">
+<section class="yard" aria-labelledby="title">
+<div class="wrap"><h1 class="says" id="title">ask me. I’ll check.</h1>
+<p class="lead">Gina sits between your CRM and your AI agent. Before anything is shared, she checks what the person asking can see.</p></div>
+<figure class="scene" id="gina" data-gina="listening" data-meadow="open"><img src="assets/gina.svg" width="400" height="500" alt="Gina sits on top of her desk window, in the grass."></figure>
+<div class="wrap">
+<div class="window-app" id="desk" role="group" aria-label="Gina’s desk, a simulation">
+ <div class="app-bar"><p class="says" id="line" aria-live="polite">four things on my desk.</p><span class="state" id="state" data-state="listening">Listening</span></div>
+ <div class="app-body">
+  <nav class="queue" id="queue" aria-label="Requests"><h2>Requests</h2></nav>
+  <div class="pane" id="pane"></div>
+ </div>
+</div>
+<p class="lesson small quiet-text">A simulation with fictional records. Nothing is sent or saved.</p>
+<noscript><p class="lesson">Gina’s desk needs JavaScript. <a href="index.html">Read how she works</a> instead.</p></noscript>
+</div>
+</section>
+<section class="section wrap" aria-labelledby="daysTitle">
+<h2 id="daysTitle">Three things she does all day</h2>
+<ul class="plates below">
+<li><figure class="scene plate" data-gina="listening" data-set><img src="assets/gina.svg" width="400" height="500" alt="Gina sits under a full moon and listens."></figure>
+<p class="says">I read it again.</p><span class="state" data-state="listening">Listening</span><p>Access can change overnight. Gina checks it each time someone asks, and never relies on yesterday’s copy.</p></li>
+<li><figure class="scene plate" data-gina="blocked" data-set><img src="assets/gina-blocked.svg" width="400" height="500" alt="Gina sits behind a closed garden gate."></figure>
+<p class="says">not this one.</p><span class="state" data-state="blocked">Blocked</span><p>If she can’t confirm access, the field stays in the CRM. The AI model never receives it.</p></li>
+<li><figure class="scene plate" data-gina="approved" data-set><img src="assets/gina-approved.svg" width="400" height="500" alt="Gina smiles in front of a rising sun."></figure>
+<p class="says">you said yes.</p><span class="state" data-state="approved">Approved</span><p>A person approves the exact task. Gina checks access once more before it’s created.</p></li>
+</ul>
+</section>
+<section class="section wrap two" aria-labelledby="nextTitle">
+<h2 id="nextTitle">Try it with one of your workflows.</h2>
+<div class="stack"><p class="lead">Bring one workflow to a 30-minute call. Leave customer data out of it.</p>
+<p class="row"><a class="btn" href="index.html#audit">Ask for a call</a><a class="btn outline" href="lab.html">Open the Decision Lab</a></p></div>
+</section>
+</main>
+<footer class="foot">
+<a href="index.html#isaac">meet Isaac</a>
+<a href="executive.html">executive brief</a>
+<a href="system.html">design system</a>
+<button class="pause" data-motion type="button" hidden>pause animation</button>
+</footer>
+<script src="gina-art.js"></script>
+<script src="gina-sets.js"></script>
+<script src="gina.js"></script>
+<script src="desk.js"></script>
+</body>
+</html>
