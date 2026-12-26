@@ -54,3 +54,7 @@ pnpm test:site
 ```
 
 After changing a drawing in `pages/assets`, run `node site/pages/tools/build-art.mjs`. The pixel typeface comes from `site/pages/tools/build-pixel-font.py`.
+
+## Artwork
+
+Gina's drawings and pixel typeface are not covered by the code license. See [LICENSE-ART.md](../LICENSE-ART.md).

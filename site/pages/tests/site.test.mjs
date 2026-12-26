@@ -59,3 +59,11 @@ test('public copy follows the house rules', () => {
   for (const f of [...pages, 'landing.js', 'lab.js', 'executive.js', 'desk.js']) assert.doesNotMatch(read(f), /\u2014/, f);
   for (const page of pages) { assert.equal([...read(page).matchAll(/<h1[\s>]/g)].length, 1, page); assert.match(read(page), /<title>[^<]+Gina|<title>Gina/); }
 });
+test('the artwork notice names every drawing, and every path in it exists', () => {
+  const repo = new URL('../../', root), notice = readFileSync(new URL('LICENSE-ART.md', repo), 'utf8');
+  const paths = [...notice.matchAll(/`([^`]+)`/g)].map(m => m[1]);
+  const covers = file => paths.some(p => p.includes('*') ? new RegExp('^' + p.replaceAll('.', '\\.').replace('*', '[^/]*') + '$').test(file) : p === file);
+  for (const p of paths) if (!p.includes('*')) assert.ok(existsSync(new URL(p, repo)), p);
+  for (const file of readdirSync(new URL('assets/', root)).filter(f => !/mozilla/i.test(f))) assert.ok(covers('site/pages/assets/' + file), file);
+  assert.ok(covers('site/pages/gina-art.js'));
+});

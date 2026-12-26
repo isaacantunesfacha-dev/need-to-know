@@ -125,4 +125,8 @@ The same ports have Salesforce adapters (`UserEntityAccess`, `UserFieldAccess`, 
 
 ## Links
 
-[Case study](docs/case-study.md) · [Evolution](docs/evolution.md) · [ADRs](adr/) · [Approval harness](docs/approval-harness.md) · [MCP gateway](docs/mcp-gateway.md) · [Evaluation](docs/evaluation.md) · [Failure log](docs/failure-log.md) · [Security](SECURITY.md) · Apache-2.0
+[Case study](docs/case-study.md) · [Evolution](docs/evolution.md) · [ADRs](adr/) · [Approval harness](docs/approval-harness.md) · [MCP gateway](docs/mcp-gateway.md) · [Evaluation](docs/evaluation.md) · [Failure log](docs/failure-log.md) · [Security](SECURITY.md)
+
+## License
+
+The code and documentation are open source under [Apache-2.0](LICENSE). Gina's name, character and artwork are [reserved](LICENSE-ART.md).
