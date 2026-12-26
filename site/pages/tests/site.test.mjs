@@ -5,7 +5,7 @@ import {existsSync, readFileSync, readdirSync} from 'node:fs';
 const root = new URL('../', import.meta.url);
 const read = f => readFileSync(new URL(f, root), 'utf8');
 const pages = readdirSync(root).filter(f => f.endsWith('.html'));
-const code = ['gina.js', 'landing.js', 'lab.js', 'executive.js', 'system.js'];
+const code = ['gina.js', 'landing.js', 'lab.js', 'executive.js', 'system.js', 'desk.js', 'gina-sets.js'];
 const css = read('gina.css');
 const token = Object.fromEntries([...css.matchAll(/--([\w-]+):(#[0-9a-f]{6})/g)].map(m => [m[1], m[2]]));
 const light = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
@@ -20,7 +20,7 @@ test('every local link, image and script exists, including anchors', () => {
   }
 });
 test('scripts only ask for elements their page has', () => {
-  for (const [script, page] of [['landing.js', 'index.html'], ['lab.js', 'lab.html'], ['executive.js', 'executive.html']])
+  for (const [script, page] of [['landing.js', 'index.html'], ['lab.js', 'lab.html'], ['executive.js', 'executive.html'], ['desk.js', 'desk.html']])
     for (const [, id] of read(script).matchAll(/\b(?:by|set)\('(\w+)'/g)) assert.match(read(page), new RegExp(`id="${id}"`), `${script}: ${id}`);
 });
 test('text pairs reach 4.5:1 and control edges reach 3:1', () => {
@@ -40,6 +40,15 @@ test('the six states share one vocabulary', () => {
   assert.deepEqual(Object.keys(window.GINA_ART.faces).sort(), [...states].sort());
   for (const s of states) { assert.ok(css.includes(`.state[data-state=${s}]`)); assert.match(read('system.html'), new RegExp(`data-gina="${s}"`)); }
 });
+test('each state has one backdrop, and pages that use it load it first', () => {
+  const window = {}; new Function('window', read('gina-art.js') + read('gina-sets.js'))(window);
+  assert.deepEqual(Object.keys(window.GINA_SETS).sort(), Object.keys(window.GINA_ART.faces).sort());
+  for (const page of pages.filter(p => / data-set[ >]/.test(read(p)))) assert.match(read(page), /src="gina-sets\.js"[^]*src="gina\.js"/, page);
+});
+test('every page shares the same navigation', () => {
+  const nav = page => [...read(page).match(/<nav class="site"[^]*?<\/nav>/)[0].matchAll(/href="([^"]+)"[^>]*>([^<]+)/g)].map(m => m[1] + ' ' + m[2]);
+  for (const page of pages) assert.deepEqual(nav(page), nav('index.html'), page);
+});
 test('pages stay self-contained, with no inline styles or duplicated type', () => {
   for (const page of pages) { assert.doesNotMatch(read(page), /<style|\sstyle="/, page); assert.doesNotMatch(read(page), /(?:src|href)="https:[^"]+\.(?:js|css|woff2?|ttf)/, page); }
   for (const f of code) assert.doesNotMatch(read(f).replace("fetch('/api/contact'", ''), /fetch\(|XMLHttpRequest|https?:/, f);
@@ -47,6 +56,6 @@ test('pages stay self-contained, with no inline styles or duplicated type', () =
   assert.equal([...read('index.html').matchAll(/href="mailto:/g)].length, 1, 'the public address lives in one link');
 });
 test('public copy follows the house rules', () => {
-  for (const f of [...pages, 'landing.js', 'lab.js', 'executive.js']) assert.doesNotMatch(read(f), /\u2014/, f);
+  for (const f of [...pages, 'landing.js', 'lab.js', 'executive.js', 'desk.js']) assert.doesNotMatch(read(f), /\u2014/, f);
   for (const page of pages) { assert.equal([...read(page).matchAll(/<h1[\s>]/g)].length, 1, page); assert.match(read(page), /<title>[^<]+Gina|<title>Gina/); }
 });

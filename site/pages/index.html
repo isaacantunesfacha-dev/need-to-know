@@ -20,19 +20,24 @@
 <nav class="site" aria-label="Main">
 <a href="intro.html">home</a>
 <a href="index.html" aria-current="page">how it works</a>
+<a href="desk.html">desk</a>
 <a href="lab.html">decision lab</a>
 <a href="index.html#audit">audit</a>
 </nav>
 <main id="main">
-<section class="hero wrap" aria-labelledby="title">
-<h1 id="title">Your AI agent may be reading notes your sales rep can’t.</h1>
-<p class="lead">Gina checks what the person asking can see in the CRM. Only those fields reach the AI model.</p>
-<div class="ask sheet">
- <p><small>Maya, sales rep, asks the AI agent</small>“What should I know before I call Orchard Supply?”</p>
- <button class="btn" id="ask" type="button">Ask</button>
-</div>
-<div class="stage" id="scenario">
- <article class="sheet" aria-labelledby="crmTitle">
+<section class="yard" aria-labelledby="title">
+<div class="wrap"><h1 id="title">Your AI agent may be reading notes your sales rep can’t.</h1>
+<p class="lead">Gina checks what the person asking can see in the CRM. Only those fields reach the AI model.</p></div>
+<figure class="scene" id="gate" data-gina="listening" data-meadow="open"><img src="assets/gina.svg" width="400" height="500" alt="Gina sits on top of the window, between the CRM record and the AI model."></figure>
+<div class="wrap">
+<div class="window-app" id="scenario">
+ <div class="app-bar"><p class="says" id="line">ready when you are.</p><span class="state" id="readState" data-state="listening">Listening</span></div>
+ <div class="ask">
+  <p><small>Maya, sales rep, asks the AI agent</small>“What should I know before I call Orchard Supply?”</p>
+  <button class="btn" id="ask" type="button">Ask</button>
+ </div>
+ <div class="split">
+ <article aria-labelledby="crmTitle">
   <div class="sheet-head"><h2 id="crmTitle">What Maya sees</h2><span class="small quiet-text">Orchard Supply, CRM</span></div>
   <dl class="fields">
    <div><dt>Industry</dt><dd>Grocery wholesale</dd></div>
@@ -42,11 +47,7 @@
   </dl>
   <label class="switch">Maya can read the private note<input id="noteAccess" type="checkbox" role="switch" checked></label>
  </article>
- <div class="middle">
-  <div class="speech"><p class="says" id="line">ready when you are.</p><span class="state" id="readState" data-state="listening">Listening</span></div>
-  <figure class="scene" id="gate" data-gina="listening" data-meadow="wide"><img src="assets/gina.svg" width="400" height="500" alt="Gina sits between the CRM record and the AI model."></figure>
- </div>
- <article class="sheet" aria-labelledby="modelTitle">
+ <article aria-labelledby="modelTitle">
   <div class="sheet-head"><h2 id="modelTitle">What the AI model gets</h2><span class="small quiet-text" id="run">No request yet</span></div>
   <p class="empty" id="empty">Ask Maya’s question to see which fields go through.</p>
   <dl class="fields" id="context" hidden>
@@ -56,29 +57,34 @@
    <div><dt>Private note</dt><dd id="modelNote"></dd></div>
   </dl>
  </article>
-</div>
-<p class="lesson" id="lesson" role="status">A simulation with fictional records. It runs in your browser and connects to no CRM.</p>
+ </div>
 <dl class="receipt numbers">
  <div><dt>Search </dt><dd id="search">not run</dd></div>
  <div><dt>Fields shared </dt><dd id="shared">0</dd></div>
  <div><dt>Fields withheld </dt><dd id="withheld">0</dd></div>
 </dl>
+</div>
+<p class="lesson" id="lesson" role="status">A simulation with fictional records. It runs in your browser and connects to no CRM.</p>
 <noscript><p class="lesson">Turn on JavaScript to try the simulation, or <a href="assets/Simulation.mp4">watch the 30-second recording</a>. In it, a rep reads a private note, loses access and asks again. Gina withholds the note the second time.</p></noscript>
+</div>
 </section>
 
 <section class="section wrap two" id="benefits" aria-labelledby="howTitle">
+<figure class="scene plate" data-gina="listening" data-set><img src="assets/gina.svg" width="400" height="500" alt="Gina sits under a full moon and listens."></figure>
 <div class="stack">
+ <p class="says">I read it again.</p>
+ <span class="state" data-state="listening">Listening</span>
  <h2 id="howTitle">She checks when the question is asked.</h2>
  <p>Many AI assistants check permissions once, when records are copied into a search index. Then people change roles and lose access, and the index still remembers.</p>
  <p>Gina’s index holds no record text. She reads each field again for the person asking. If she can’t confirm access, the field stays out.</p>
- <a class="go" href="https://github.com/isaacantunesfacha-dev/need-to-know"><span>Read the access rules on GitHub</span><span aria-hidden="true">→</span></a>
-</div>
 <ol class="path stack" aria-label="How a question reaches the model">
  <li><b>Maya asks a question</b>The agent finds records that might help.</li>
  <li class="gate"><b>Gina checks Maya’s access</b>To the record, and to each field on it.</li>
  <li><b>The CRM supplies those fields</b>Read again now, never from an old copy.</li>
  <li><b>The model writes the answer</b>From the fields Maya can read.</li>
 </ol>
+ <a class="go" href="https://github.com/isaacantunesfacha-dev/need-to-know"><span>Read the access rules on GitHub</span><span aria-hidden="true">→</span></a>
+</div>
 </section>
 
 <section class="section wrap" aria-labelledby="whoTitle">
@@ -96,10 +102,10 @@
 </section>
 
 <section class="night section" id="approval" aria-labelledby="yesTitle">
-<div class="wrap">
+<div class="wrap desk">
+<div class="stack">
 <h2 id="yesTitle">A yes covers one exact task.</h2>
 <p class="lead">Theo approves the wording he sees. Gina checks access once more before the task is created.</p>
-<div class="desk">
  <div class="sheet" id="task" role="group" aria-label="Try a task approval">
   <div class="sheet-head"><h3>Follow-up task</h3><span class="small quiet-text">Simulation</span></div>
   <p class="task">Call Orchard Supply to confirm Friday’s delivery.</p>
@@ -111,12 +117,12 @@
    <div class="row"><button class="btn" id="commit" type="button" hidden>Run the last check</button><button class="btn outline" id="again" type="button" hidden>Start over</button></div>
   </div>
  </div>
+<p id="lab"><a class="go" href="lab.html"><span>Take five cases in the Decision Lab</span><span aria-hidden="true">→</span></a></p>
+</div>
  <div class="window">
   <p class="says" id="taskLine">I wrote a draft. it’s your call.</p>
-  <div class="frame"><figure class="scene" id="clerk" data-gina="review"><img src="assets/gina-review.svg" width="400" height="500" alt="Gina reviews the draft task."></figure><span class="state" id="taskState" data-state="review">Review</span></div>
+  <figure class="scene plate" id="clerk" data-gina="review" data-set><img src="assets/gina-review.svg" width="400" height="500" alt="Gina reviews the draft task."></figure><span class="state" id="taskState" data-state="review">Review</span>
  </div>
-</div>
-<p id="lab"><a class="go" href="lab.html"><span>Take five cases in the Decision Lab</span><span aria-hidden="true">→</span></a></p>
 </div>
 </section>
 
@@ -190,6 +196,7 @@
 <button class="pause" data-motion type="button" hidden>pause animation</button>
 </footer>
 <script src="gina-art.js"></script>
+<script src="gina-sets.js"></script>
 <script src="gina.js"></script>
 <script src="landing.js"></script>
 </body>

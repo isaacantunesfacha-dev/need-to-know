@@ -1,5 +1,6 @@
 /* Gina in pixels. Needs gina-art.js first.
    <figure class="scene" data-gina="listening" data-meadow="wide"><img src="assets/gina.svg" alt="…"></figure>
+   data-meadow: full, wide, open (wide with butterflies), plain or none. data-set adds the backdrop for the current state, from gina-sets.js.
    The image is the fallback. When canvas works, the scene covers it and follows data-gina. */
 (() => {
   'use strict';
@@ -173,7 +174,7 @@
     }
     // World coordinates are projected from three distances, with a common vanishing point.
     garden(front) {
-      const {ctx, width, height, x, y, time: t} = this, wide = this.meadow === 'wide';
+      const {ctx, width, height, x, y, time: t} = this, wide = this.meadow === 'wide' || this.meadow === 'open';
       const spread = wide ? width * .5 : min(width * .46, height * 1.13), cx = width / 2, cy = height * .85;
       const size = max(1, height / 165);
       const project = (u, v, z) => [cx + (u * spread - x * height * .023) / z, cy + (v * height - y * height * .012) / z];
@@ -213,7 +214,7 @@
         for (let j = 0; j < 5; j++) this.dot(root + cos(j * 1.257) * s * 1.78 - s * .5, tip + sin(j * 1.257) * s * 1.78 - s * .5, s * 2, j % 2 ? '#e3ac28' : '#e8bf3d');
         this.dot(root, tip, s * 1.4, paper);
       }
-      if (wide) return;
+      if (this.meadow === 'wide') return;
       for (const [i, [u, v, z]] of [[-.67, -.48, 1.45], [.75, -.37, .62], [-.8, -.22, .79], [.57, -.64, 1.3]].entries()) {
         if ((z < 1) !== front) continue;
         const [a, b] = project((u + .055 * sin(.8 * t + i * 4)) * z, (v + .045 * cos(1.25 * t + i * 2)) * z, z);
@@ -226,10 +227,12 @@
       if (!width || !height) return;
       ctx.setTransform(this.pixel, 0, 0, this.pixel, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      const grass = this.meadow !== 'none';
+      const grass = this.meadow !== 'none', set = this.box.dataset.set !== undefined && window.GINA_SETS?.[this.state];
+      if (set) set.back(ctx, width, height, time);
       if (grass) this.garden(false);
       this.portrait();
       if (grass) this.garden(true);
+      if (set) set.front?.(ctx, width, height, time);
       while (this.trail.length && time - this.trail[0].start > .55) this.trail.shift();
       for (const spot of this.trail) {
         const age = (time - spot.start) / .55;
@@ -261,7 +264,7 @@
       this.aimX = bound((e.clientX - r.x - r.width / 2) / (innerWidth / 2));
       this.aimY = bound((e.clientY - r.y - r.height / 2) / (innerHeight / 2));
       const a = e.clientX - r.x, b = e.clientY - r.y;
-      if (this.meadow !== 'full' || a < 0 || b < 0 || a > this.width || b > this.height || abs(a - this.width / 2) < this.height * .28) return;
+      if (!['full', 'open'].includes(this.meadow) || a < 0 || b < 0 || a > this.width || b > this.height || abs(a - this.width / 2) < this.height * .28) return;
       const last = this.trail.at(-1);
       if (last && (this.time === last.start || Math.hypot(a - last.a, b - last.b) < 28)) return;
       this.trail.push({a, b, start: this.time, color: this.phase % 2 ? moss : '#d2a62d'});

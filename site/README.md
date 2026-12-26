@@ -1,11 +1,13 @@
 # Gina site
 
-Five static pages and one contact endpoint. No runtime dependencies and no build step for the pages.
+Six static pages and one contact endpoint. No runtime dependencies and no build step for the pages.
 
 | Path | What it holds |
 | --- | --- |
-| `pages/` | Intro, landing, Decision Lab, executive brief and design system |
+| `pages/` | Intro, landing, desk, Decision Lab, executive brief and design system |
+| `pages/desk.html` | Gina's desk: four simulated requests |
 | `pages/gina.css` | Design tokens and components. `pages/system.html` shows them in use |
+| `pages/gina-sets.js` | One pixel backdrop for each state |
 | `pages/gina.js` | Draws Gina and her six states, with a pause control and a still image as fallback |
 | `server/` | Contact endpoint, local server and hosting package |
 
