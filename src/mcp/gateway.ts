@@ -73,7 +73,16 @@ export const TOOLS: readonly ToolDefinition[] = [
   },
 ];
 
+export interface ToolRefusal {
+  readonly event: "mcp_tool_refused";
+  readonly correlationId: string;
+  readonly userId: string;
+  readonly tool: string;
+  readonly reason: string;
+}
+
 export interface GatewayDeps {
+  readonly auditRefusal: (event: ToolRefusal) => void | Promise<void>;
   /** The human this server acts for. Set at startup, never by a tool call. */
   readonly userId: string;
   readonly retriever: Retriever;
@@ -198,10 +207,9 @@ export function createGateway(deps: GatewayDeps) {
     return { isError: false, structured: { requestId: found.id, status: found.status, ...(found.taskId ? { taskId: found.taskId } : {}) } };
   }
 
-  /** Dispatches a tools/call. Never throws; unknown tools are an error result. */
-  async function call(name: unknown, rawArgs: unknown): Promise<ToolResult> {
-    const args = isRecord(rawArgs) ? rawArgs : {};
+  async function dispatch(name: unknown, rawArgs: unknown): Promise<ToolResult> {
     try {
+      const args = isRecord(rawArgs) ? rawArgs : {};
       if (name === "gina_retrieve") return await retrieve(args);
       if (name === "gina_propose_owner_task") return await propose(args);
       if (name === "gina_approval_status") return await status(args);
@@ -209,6 +217,28 @@ export function createGateway(deps: GatewayDeps) {
     } catch {
       return error("internal_error", "The request failed closed.");
     }
+  }
+
+  // One event per refused call. Per-record denials remain in the retrieval audit.
+  async function call(name: unknown, rawArgs: unknown): Promise<ToolResult> {
+    const result = await dispatch(name, rawArgs);
+    const deniedRead = name === "gina_retrieve" && result.structured["status"] === "denied";
+    if (!result.isError && !deniedRead) return result;
+
+    const correlationId = randomUUID();
+    const code = result.structured[result.isError ? "error" : "reason"];
+    try {
+      await deps.auditRefusal({
+        event: "mcp_tool_refused",
+        correlationId,
+        userId: deps.userId,
+        tool: TOOLS.find((tool) => tool.name === name)?.name ?? "unknown",
+        reason: typeof code === "string" ? code : "internal_error",
+      });
+    } catch {
+      // Logging is best effort. Never retry the action or expose sink errors.
+    }
+    return { ...result, structured: { ...result.structured, correlationId } };
   }
 
   return { tools: TOOLS, call };

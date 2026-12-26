@@ -53,6 +53,7 @@ function makeGateway(opts: {
     },
     harness,
     getApproval: (id) => store.get(id),
+    auditRefusal: () => {},
     audit: opts.audit ?? (() => {}),
   });
   return { gateway, store };

@@ -131,6 +131,7 @@ const gateway = createGateway({
   classifier: createOllamaClassifier({ model: process.env["GINA_CLASSIFIER_MODEL"] ?? "qwen2.5:7b" }),
   harness: createApprovalHarness({ store, log: (e) => log({ level: "info", approval: e }), serviceUserId }),
   getApproval: (id) => store.get(id),
+  auditRefusal: (entry) => log({ level: "warn", ...entry }),
   audit: (entry) => log({ level: "info", audit: entry }),
   timeouts: { accessMs: stepMs, sourceMs: stepMs, retrievalMs: stepMs, classifierMs: 20_000 },
 });

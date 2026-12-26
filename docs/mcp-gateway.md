@@ -39,6 +39,10 @@ pnpm approvals list | show <id> | approve <id> --as <userId> --hash <hash> | pre
 
 Simulados (e o servidor diz isso no log): o embedder e o índice vetorial. O resto é real.
 
+## Registro de recusas
+
+Cada chamada recusada tenta gravar um evento `mcp_tool_refused` com `correlationId`, usuário do servidor, ferramenta e motivo. O texto enviado pelo cliente fica de fora. Negações por registro continuam na auditoria de leitura. Se o registro falhar, a recusa é mantida, mas o evento pode se perder. Veja o [estudo de revogação de campo](field-revocation-study.md).
+
 ## Limites
 
 - `execute --live-write` cria a `Task` de verdade e nunca foi rodado: exige autorização explícita do dono.

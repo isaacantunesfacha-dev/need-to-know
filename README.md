@@ -77,12 +77,14 @@ pnpm site
 Every number below comes from a run in this repo, and you can reproduce all of them except the classifier range without a model.
 
 ```txt
-332/332   adversarial, boundary, approval-health and CRM workflow tests, offline (pnpm test)
+336/336   adversarial, boundary, gateway, approval-health and CRM workflow tests, offline (pnpm test)
 0         leaked chunks across 36 permission scenarios (pnpm eval)
 76–81%    injection detection on a static blind corpus, 5 runs (adaptive attacker: see below)
 0–1.3%    false positives on the same corpus
 16/16     decisions measured on the live org, reproduced by the local CRM
 ```
+
+Read the [field revocation study](docs/field-revocation-study.md) to see why an empty answer can be the right outcome even when the tool succeeds.
 
 ## What it does not prove
 
