@@ -64,6 +64,14 @@ pnpm mcp              # MCP server for any MCP client (GINA_USER_ID=…)
 pnpm approvals        # the human channel (list | show | approve | reject | execute | health)
 ```
 
+## See it as a buyer would
+
+The [site](site/) shows the access check and the approval step with fictional records. It runs in the browser and connects to no CRM.
+
+```sh
+pnpm site
+```
+
 ## What it proves
 
 Every number below comes from a run in this repo, and you can reproduce all of them except the classifier range without a model.

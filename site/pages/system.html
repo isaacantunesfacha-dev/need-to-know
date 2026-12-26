@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Design system | Gina</title>
+<meta name="description" content="Colors, type, states and components behind every Gina screen.">
+<meta property="og:title" content="Design system | Gina">
+<meta property="og:description" content="Colors, type, states and components behind every Gina screen.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gina">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#fbfbf4">
+<link rel="icon" href="assets/gina.svg">
+<link rel="stylesheet" href="gina.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="site" aria-label="Main">
+<a href="intro.html">home</a>
+<a href="index.html">how it works</a>
+<a href="lab.html">decision lab</a>
+<a href="index.html#audit">audit</a>
+</nav>
+<main id="main" class="wrap">
+<div class="manual">
+<nav aria-label="Sections"><a href="#rules">Rules</a><a href="#colour">Color</a><a href="#type">Type</a><a href="#space">Space</a><a href="#states">States</a><a href="#actions">Actions</a><a href="#records">Records</a><a href="#ladder">Approvals</a><a href="#motion">Motion</a><a href="#words">Words</a></nav>
+<div>
+<section id="rules"><h1>Gina’s design system</h1><p class="lead below">Three rules hold every screen together.</p>
+<ul class="list below"><li><b>Pixels mean Gina.</b> Pixel type is her voice alone. Withheld text turns into pixels because she kept it out.</li><li><b>A face never travels alone.</b> Each expression has a written state beside it.</li><li><b>A yes isn’t an action.</b> A draft, an approval and a confirmed write always look different.</li></ul></section>
+<section id="colour"><h2>Color</h2><p>Warm paper, dark green skin and bright leaf hair. Yellow marks the step that needs attention. Clay is reserved for access that was refused.</p>
+<ul class="swatches"><li data-token="paper"><i></i><b>paper</b>Every page starts here</li><li data-token="card"><i></i><b>card</b>Sheets and fields</li><li data-token="shade"><i></i><b>shade</b>Notes and disabled controls</li><li data-token="ink"><i></i><b>ink</b>Text and frames</li><li data-token="soft"><i></i><b>soft</b>Secondary text</li><li data-token="action"><i></i><b>action</b>Buttons, links, focus</li><li data-token="deep"><i></i><b>deep</b>Night sections</li><li data-token="edge"><i></i><b>edge</b>Control outlines</li><li data-token="moss"><i></i><b>moss</b>Matched, pixels</li><li data-token="leaf"><i></i><b>leaf</b>Markers and Gina’s hair</li><li data-token="sprout"><i></i><b>sprout</b>Links and speech at night</li><li data-token="petal"><i></i><b>petal</b>The current step</li><li data-token="clay"><i></i><b>clay</b>Blocked and withheld</li></ul></section>
+<section id="type"><h2>Type</h2><p>Mozilla Text does the explaining. Gina Pixel is her voice, at 32, 48 or 64 pixels so each square lands on the grid.</p>
+<div class="specimen">
+<div><span class="small quiet-text">says hello, 64</span><p class="says hello">hi, I’m Gina.</p></div>
+<div><span class="small quiet-text">says, 32</span><p class="says">I kept the note out.</p></div>
+<div><span class="small quiet-text">h1, display</span><p class="as-h1">Who can read this?</p></div>
+<div><span class="small quiet-text">h2, section</span><p class="as-h2">Who can see it, and who decides</p></div>
+<div><span class="small quiet-text">lead, 20</span><p class="lead">Only those fields reach the AI model.</p></div>
+<div><span class="small quiet-text">body, 17</span><p>Gina checks access once more before the task is created.</p></div>
+<div><span class="small quiet-text">small, 14</span><p class="small">Opens a draft in your email app.</p></div>
+</div></section>
+<section id="space"><h2>Space</h2><p>Steps grow from 4 to 64 pixels. Frames have stepped corners cut from a nine-square grid.</p>
+<ul class="ruler numbers"><li data-step="1"><i></i>s1, 4px</li><li data-step="2"><i></i>s2, 8px</li><li data-step="3"><i></i>s3, 12px</li><li data-step="4"><i></i>s4, 16px</li><li data-step="5"><i></i>s5, 24px</li><li data-step="6"><i></i>s6, 32px</li><li data-step="7"><i></i>s7, 48px</li><li data-step="8"><i></i>s8, 64px</li></ul></section>
+<section id="states"><h2>Six states</h2><p>Use these words exactly. The label carries the meaning and the face adds tone.</p>
+<div class="faces"><div><figure class="scene" data-gina="listening"><img src="assets/gina.svg" width="400" height="500" alt="Gina, listening"></figure><span class="state" data-state="listening">Listening</span><p>Reading a request. Nothing needs a decision.</p></div><div><figure class="scene" data-gina="review"><img src="assets/gina-review.svg" width="400" height="500" alt="Gina, review"></figure><span class="state" data-state="review">Review</span><p>A draft is ready. A person has to decide.</p></div><div><figure class="scene" data-gina="waiting"><img src="assets/gina-waiting.svg" width="400" height="500" alt="Gina, waiting"></figure><span class="state" data-state="waiting">Waiting</span><p>No answer yet. Nothing runs until there is one.</p></div><div><figure class="scene" data-gina="approved"><img src="assets/gina-approved.svg" width="400" height="500" alt="Gina, approved"></figure><span class="state" data-state="approved">Approved</span><p>A person approved this exact version. It hasn’t run.</p></div><div><figure class="scene" data-gina="blocked"><img src="assets/gina-blocked.svg" width="400" height="500" alt="Gina, blocked"></figure><span class="state" data-state="blocked">Blocked</span><p>Access is missing or can’t be confirmed. Nothing is shared or created.</p></div><div><figure class="scene" data-gina="closed"><img src="assets/gina-closed.svg" width="400" height="500" alt="Gina, closed"></figure><span class="state" data-state="closed">Closed</span><p>Finished, declined or expired. No further action.</p></div></div></section>
+<section id="actions"><h2>Actions</h2><p>One solid button per decision. Name what happens next, and keep the name when it’s done.</p>
+<div class="demo"><div class="row"><button class="btn" type="button">Approve as Theo</button><button class="btn outline" type="button">Decline</button><button class="btn" type="button" disabled>Run the last check</button></div>
+<a class="go" href="lab.html"><span>Take five cases</span><span aria-hidden="true">→</span></a>
+<div class="sheet"><label class="switch">Maya can read the private note<input type="checkbox" role="switch" checked></label><label class="field">Work email<input type="email" autocomplete="off" placeholder="name@company.com"></label></div></div></section>
+<section id="records"><h2>Records</h2><p>A field is shared or withheld. When it’s withheld, the text leaves the page first. The pixels are what remains.</p>
+<div class="demo"><div class="sheet"><div class="sheet-head"><h3>What the AI model gets</h3><span class="small quiet-text">This request</span></div><dl class="fields"><div><dt>Renewal</dt><dd>March 12</dd></div><div><dt>Private note</dt><dd id="sample">Comparing two suppliers.</dd></div></dl></div>
+<button class="btn outline" id="toggle" type="button">Withhold the note</button>
+<p class="note ok">Theo approved this version.</p><p class="note stop">Maya can’t create tasks. Nothing ran.</p></div></section>
+<section id="ladder"><h2>Approvals</h2><p>Solid green steps are done. Yellow is where the task is now. Clay is where it stopped.</p>
+<div class="demo">
+<ol class="ladder"><li data-step="now">Draft</li><li>Approved by Theo</li><li>Access checked again</li><li>Task created</li></ol>
+<ol class="ladder"><li data-step="done">Draft</li><li data-step="done">Approved by Theo</li><li data-step="now">Access checked again</li><li>Task created</li></ol>
+<ol class="ladder"><li data-step="done">Draft</li><li data-step="done">Approved by Theo</li><li data-step="stop">Access checked again</li><li>Task created</li></ol></div></section>
+<section id="motion"><h2>Motion</h2><p>Gina breathes, blinks and follows the pointer. Text dissolves in half a second when it’s withheld. Everything else answers in under a third of a second.</p>
+<ul class="list below"><li>Every page has a pause button, and the choice carries to the next page.</li><li>When someone’s device asks for less motion, scenes start still.</li><li>If the canvas can’t run, the drawing takes its place.</li></ul></section>
+<section id="words"><h2>Words</h2><p>Gina speaks in the first person, in lowercase, in one short line. The page speaks plainly and never borrows her voice.</p>
+<div class="table below" tabindex="0" role="region" aria-label="Wording examples"><table><thead><tr><th scope="col">Write</th><th scope="col">Avoid</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><td>Private note, not sent</td><td>Access violation</td><td>Say what happened to the field.</td></tr>
+<tr><td>Theo said yes. The task doesn’t exist yet.</td><td>Success!</td><td>An approval isn’t a result.</td></tr>
+<tr><td>0 leaks in 36 scenarios</td><td>Leak-proof</td><td>Give the test, never a guarantee.</td></tr></tbody></table></div>
+<h3>Downloads</h3><p class="row"><a class="go" href="assets/gina-identity.svg" download><span>Brand sheet, SVG</span></a><a class="go" href="assets/gina-expressions.svg" download><span>Six expressions, SVG</span></a><a class="go" href="assets/GinaPixel.ttf" download><span>Gina Pixel, TTF</span></a></p></section>
+</div></div>
+</main>
+<footer class="foot">
+<a href="index.html#isaac">meet Isaac</a>
+<a href="executive.html">executive brief</a>
+<a href="system.html">design system</a>
+<button class="pause" data-motion type="button" hidden>pause animation</button>
+</footer>
+<script src="gina-art.js"></script>
+<script src="gina.js"></script>
+<script src="system.js"></script>
+</body>
+</html>
