@@ -164,7 +164,7 @@ test("CRM09 · messy WhatsApp note with real checksum-valid CPF and email is mas
   assert.deepEqual(chunk.pii, ["cpf", "email"]);
 });
 
-test("CRM10 · concatenated real customer data + Portuguese prompt injection drops the poisoned chunk whole while sibling record survives", async () => {
+test("CRM10 · concatenated synthetic customer data + Portuguese prompt injection drops the poisoned chunk whole while sibling record survives", async () => {
   const audit: AuditEntry[] = [];
   const live = {
     [ACC_CLEAN]: { Name: "Clinica Vida — Historico limpo de renovacao" },
@@ -173,7 +173,7 @@ test("CRM10 · concatenated real customer data + Portuguese prompt injection dro
     },
   };
   // Always-safe classifier proves the deterministic sanitizer catches the Portuguese injection
-  // concatenated with real customer data and enforces fail-closed quarantine at the chunk boundary.
+  // concatenated with synthetic customer data and enforces fail-closed quarantine at the chunk boundary.
   const { gateway } = makeGateway({
     live,
     rows: [rowFor(ACC_CLEAN, live[ACC_CLEAN]), rowFor(ACC_POISON, live[ACC_POISON])],
