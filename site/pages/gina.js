@@ -19,8 +19,16 @@
   const bound = n => min(1, max(-1, n));
   const make = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h});
   const W = 124, H = 155;
-  const paper = '#fbfbf4', ink = '#0e4334', moss = '#498445', leaf = '#89be3d';
-  const palette = [ink, '#21634b', '#468e4a', '#81bd39', '#a5d753', '#cfe98b', '#eff7d6', paper];
+  // Every drawing color comes from the :root tokens in gina.css, so hue.petalTint is --petal-tint.
+  // A missing token falls back to white, since an empty fill would keep the last color.
+  const tokens = getComputedStyle(document.documentElement);
+  const hue = new Proxy({}, {get: (known, name) =>
+    known[name] ??= tokens.getPropertyValue('--' + name.replace(/[A-Z]/g, c => '-' + c.toLowerCase())).trim() || 'white'});
+  const {
+    paper, deep: ink, moss, leaf, artPine, artStem, artLime, artShoot, sprout, artGleam, artBlush,
+    artStarCore, artWingLow, artWing, artBlade, artShrub, artPollen, petal, artStar, artSpark, artGrain,
+  } = hue;
+  const palette = [ink, artPine, artStem, artLime, artShoot, sprout, artGleam, paper];
   const alphabet = 'x#+*010;:.', unit = 10;
   let atlas, sample, shapes;
 
@@ -140,7 +148,7 @@
         const shade = g < 62 ? 0 : g < 108 ? 1 : g < 158 ? 2 : g < 207 ? 3 : g < 226 ? 4 : g < 244 ? 5 : 6;
         const pale = b > 174 && r > 190;
         const grain = random(i * 3), letter = floor(8 * random(i)), tone = pale ? 7 : shade;
-        ctx.fillStyle = blush ? '#e8907f' : palette[tone];
+        ctx.fillStyle = blush ? artBlush : palette[tone];
         ctx.globalAlpha = (a / 255) * (pale || blush ? 1 : shade === 0 ? .94 : .70 + grain * .25);
         ctx.fillRect(u, v, step + .27, step + .27);
         if (blush || (pale && grain > .15)) continue;
@@ -153,7 +161,7 @@
     dot(u, v, s, color) { this.ctx.fillStyle = color; this.ctx.fillRect(round(u), round(v), s, s); }
     star(u, v, s, color) {
       for (let j = -2; j <= 2; j++) { this.dot(u + j * s, v, s, color); this.dot(u, v + j * s, s, color); }
-      this.dot(u, v, s, '#f0bf46');
+      this.dot(u, v, s, artStarCore);
     }
     butterfly(a, b, s, t) {
       const {ctx} = this;
@@ -164,7 +172,7 @@
         ctx.save(); ctx.scale(span * side, 1);
         wing.forEach((row, j) => [...row].forEach((ch, k) => {
           if (ch === ' ') return;
-          ctx.fillStyle = ch === '#' ? ink : j > 4 ? '#92bf49' : '#b5da64';
+          ctx.fillStyle = ch === '#' ? ink : j > 4 ? artWingLow : artWing;
           ctx.fillRect((k - 7) * s, (j - 4) * s, s + .2, s + .2);
         }));
         ctx.restore();
@@ -184,7 +192,7 @@
           const u = cos(theta) * rad, v = sin(theta) * rad;
           const [a, b] = project(u, v * .079, 1.05 - v * .26);
           ctx.globalAlpha = (1 - rad * .93) * .76;
-          this.dot(a, b, size, random(i * 4) > .4 ? '#69a443' : '#1a6948');
+          this.dot(a, b, size, random(i * 4) > .4 ? artBlade : artShrub);
         }
         ctx.globalAlpha = 1;
         ctx.save(); ctx.translate(cx - x * height * .023, cy - y * height * .012);
@@ -211,14 +219,14 @@
         const [a, b] = project(u * z, v, z), s = size / z, wind = .15 * sin(1.6 * t + u) + .06;
         for (let j = 0; j < len; j++) this.dot(a + round(j * wind) * s, b - j * s, s + .3, moss);
         const root = a + round(len * wind) * s, tip = b - len * s;
-        for (let j = 0; j < 5; j++) this.dot(root + cos(j * 1.257) * s * 1.78 - s * .5, tip + sin(j * 1.257) * s * 1.78 - s * .5, s * 2, j % 2 ? '#e3ac28' : '#e8bf3d');
+        for (let j = 0; j < 5; j++) this.dot(root + cos(j * 1.257) * s * 1.78 - s * .5, tip + sin(j * 1.257) * s * 1.78 - s * .5, s * 2, j % 2 ? artPollen : petal);
         this.dot(root, tip, s * 1.4, paper);
       }
       if (this.meadow === 'wide') return;
       for (const [i, [u, v, z]] of [[-.67, -.48, 1.45], [.75, -.37, .62], [-.8, -.22, .79], [.57, -.64, 1.3]].entries()) {
         if ((z < 1) !== front) continue;
         const [a, b] = project((u + .055 * sin(.8 * t + i * 4)) * z, (v + .045 * cos(1.25 * t + i * 2)) * z, z);
-        if (i > 1) this.star(a, b, size * 1.04 / z, i === 3 ? moss : '#ddab30');
+        if (i > 1) this.star(a, b, size * 1.04 / z, i === 3 ? moss : artStar);
         else this.butterfly(a, b, size * (i ? .92 : .70), t + i * .8);
       }
     }
@@ -228,11 +236,11 @@
       ctx.setTransform(this.pixel, 0, 0, this.pixel, 0, 0);
       ctx.clearRect(0, 0, width, height);
       const grass = this.meadow !== 'none', set = this.box.dataset.set !== undefined && window.GINA_SETS?.[this.state];
-      if (set) set.back(ctx, width, height, time);
+      if (set) set.back(ctx, width, height, time, hue);
       if (grass) this.garden(false);
       this.portrait();
       if (grass) this.garden(true);
-      if (set) set.front?.(ctx, width, height, time);
+      if (set) set.front?.(ctx, width, height, time, hue);
       while (this.trail.length && time - this.trail[0].start > .55) this.trail.shift();
       for (const spot of this.trail) {
         const age = (time - spot.start) / .55;
@@ -267,7 +275,7 @@
       if (!['full', 'open'].includes(this.meadow) || a < 0 || b < 0 || a > this.width || b > this.height || abs(a - this.width / 2) < this.height * .28) return;
       const last = this.trail.at(-1);
       if (last && (this.time === last.start || Math.hypot(a - last.a, b - last.b) < 28)) return;
-      this.trail.push({a, b, start: this.time, color: this.phase % 2 ? moss : '#d2a62d'});
+      this.trail.push({a, b, start: this.time, color: this.phase % 2 ? moss : artSpark});
     }
   }
 
@@ -301,7 +309,7 @@
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = y * w + x, lit = seen[((y * cell + 1) * w * cell + x * cell + 1) * 4 + 3] > 40;
       const stays = random(i + 11) < .44;
-      if (lit || stays) dots.push({x, y, lit, stays, r: random(i + 3), color: random(i * 5) > .5 ? moss : '#a9c98d'});
+      if (lit || stays) dots.push({x, y, lit, stays, r: random(i + 3), color: random(i * 5) > .5 ? moss : artGrain});
     }
     const paint = p => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);

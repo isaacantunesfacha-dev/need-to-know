@@ -203,7 +203,7 @@ export function createGateway(deps: GatewayDeps) {
     } catch {
       return error("store_error", "Approval store unavailable.");
     }
-    if (found === undefined) return error("not_found", "No such request.");
+    if (found === undefined || found.requesterId !== deps.userId) return error("not_found", "No such request.");
     return { isError: false, structured: { requestId: found.id, status: found.status, ...(found.taskId ? { taskId: found.taskId } : {}) } };
   }
 

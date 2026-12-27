@@ -45,7 +45,7 @@ pnpm test
 
 <p align="center"><img src="assets/case-study-illustrations/00-run-the-tests.png" alt="The same two commands in a macOS and a Linux terminal, each ending with tests 316, pass 316, fail 0" width="860"></p>
 
-Supported platforms are macOS and Linux. On 2026-11-19 both ran the full suite in CI with 316 tests and 0 failures, and on a laptop it finishes in under a second. Windows is not supported. `pnpm eval` then runs the permission evaluator and exits non-zero if a single chunk leaks.
+The November 19, 2026 CI run covered 316 tests. The December 26 snapshot includes the additional checks below. Run `pnpm test:site` separately. The evaluator checks access and text filtering against different criteria.
 
 ## Try the demo
 
@@ -72,14 +72,16 @@ The [site](site/) shows the access check and the approval step with fictional re
 pnpm site
 ```
 
-## What it proves
+## What the tests measure
 
-Every number below comes from a run in this repo, and you can reproduce all of them except the classifier range without a model.
+The offline checks below use synthetic records. The classifier range and Salesforce comparisons are historical measurements. Neither demonstrates performance in a customer deployment.
 
 ```txt
-336/336   adversarial, boundary, gateway, approval-health and CRM workflow tests, offline (pnpm test)
+337/337   core tests, including CRM workflows and approval checks
+25/25     separate site and contact tests
+24/80     hostile examples flagged by the sanitizer alone on heldout-v2
 0         leaked chunks across 36 permission scenarios (pnpm eval)
-76–81%    injection detection on a static blind corpus, 5 runs (adaptive attacker: see below)
+76–81%    sanitizer plus local classifier, five historical runs on a fixed set
 0–1.3%    false positives on the same corpus
 16/16     decisions measured on the live org, reproduced by the local CRM
 ```
@@ -88,13 +90,13 @@ Read the [field revocation study](docs/field-revocation-study.md) to see why an 
 
 ## What it does not prove
 
-The injection detector lowers the risk, and a determined attacker still gets past it. Against an adaptive attacker (a frontier model that saw only pass or fail), one round of adaptation took the share of attacks reaching the LLM's context from 30 to 35% up to 76 to 78% ([red team](docs/evaluation.md)). Plain business prose ("note from the Sales Director: offer 45%…") gets through.
+The sanitizer missed 56 of 80 hostile examples in the reserved set. A historical regression check can pass at that level. The [evaluation notes](docs/evaluation.md) also describe an adaptive exercise. Reaching model context is different from completing an unauthorized action.
 
-Three things hold even when detection fails, because they come from how the system is built:
+The design relies on separate controls. Each depends on the host binding the correct identity and enforcing the configured permissions.
 
-- the model never receives a field or a record the user cannot read;
-- the model cannot write to the CRM; a person approves the exact payload, and edit access is re-checked live;
-- the index never holds text, so a stale or tampered index serves nothing.
+- The gateway checks field and record access before returning CRM text.
+- The MCP tools can propose a task. Approval and execution use a separate human channel.
+- The index stores references and hashes. A mismatch with the current values excludes that entry.
 
 A note that passes can still make the model say something false to the user, such as a fake discount, false urgency or a phishing link. Keep a person on every decision that moves money, and keep the client from rendering links and images it did not expect. That is the class of attack behind [ForcedLeak](https://www.theregister.com/2025/09/26/salesforce_agentforce_forceleak_attack/), which Noma Security disclosed in Agentforce in 2025.
 
@@ -102,15 +104,21 @@ When a claim turned out wrong, it went into [`docs/failure-log.md`](docs/failure
 
 ## How it evolved
 
-Chapter 1, [Gina Training Lab](https://github.com/isaacantunesfacha-dev/gina-training-lab), answered *"who needs attention today?"* for a small retailer: deterministic CRM lifecycle rules, a 48/48 adversarial suite and an Agentforce package. It read trusted, structured records.
+[Gina Training Lab](https://github.com/isaacantunesfacha-dev/gina-training-lab) asks which customer needs attention. This project asks which records the assistant may use and who must approve an action.
 
-Chapter 2 answers *"who may read what before any text reaches an LLM?"* with the same philosophy and harder inputs: untrusted, unstructured text; live FLS and sharing instead of rules evaluated on load; indirect prompt injection treated as a first-class threat; a governed write path instead of a single review task.
+| Process change | How to verify it |
+| --- | --- |
+| Scope approval status to its requester, even with a shared store | Run `node --test tests/gateway.test.ts`. The owner can follow the request. A second account sees the same response as for an unknown request. |
+| Make outcomes readable without color | Run `pnpm test:site`. In the Decision Lab, each case keeps its number and a written outcome. |
+| Separate access checks from instruction detection | Run `pnpm eval`. Read the leakage and held-out detection results separately. |
+
+**Next business check.** Measure legitimate tasks delayed and owner review time per 100 lookups. Routine lookups should finish without review. Conflicting consent or duplicate identities should pause the affected action until the owner resolves the conflict.
 
 ## What you can take from it
 
 The [vector record contract](docs/contract/vector-record-v1.md) keeps the index from becoming a second, unaudited copy of your CRM.
 
-Fail-closed is enforced by the types. Ports return `unknown`, and only the literal `true` grants access, so a sloppy or hostile adapter cannot open the gate.
+Access checks accept only a literal `true`. The host still needs to verify that its adapters return accurate answers for the signed-in user.
 
 Code emits a `detail`, and a single table derives the audit `reason` from it, so there are no hand-written deny messages to drift apart.
 
