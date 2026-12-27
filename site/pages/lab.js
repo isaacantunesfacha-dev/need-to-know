@@ -51,7 +51,11 @@
     by('progress').replaceChildren(...sets[mode].cases.map((c, i) => {
       const done = picks[i] !== undefined, mark = done ? (picks[i] === c.a ? 'match' : 'miss') : i === at ? 'now' : '';
       const li = el('li', ''); li.dataset.mark = mark;
-      li.append(el('span', `Case ${i + 1}: ` + ({match: 'matched', miss: 'missed', now: 'current'}[mark] || 'not started'), {className: 'sr'}));
+      const symbol = el('span', '', {className: 'symbol'});
+      symbol.setAttribute('aria-hidden', 'true');
+      if (mark === 'now') li.setAttribute('aria-current', 'step');
+      const label = {match: 'Matched', miss: 'Missed', now: 'Current'}[mark] || 'Pending';
+      li.append(symbol, el('span', `Case ${i + 1}: `, {className: 'sr'}), el('span', label, {className: 'label'}));
       return li;
     }));
   }
