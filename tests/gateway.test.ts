@@ -30,9 +30,9 @@ const live: Record<string, Record<string, unknown>> = {
 const rowFor = (recordId: string) =>
   indexRow({ recordId, chunkId: `Account.${recordId}`, chunkHash: chunkHash("Account", recordId, ["Name"], live[recordId] ?? {}) });
 
-function setup(over: { audit?: (entry: AuditEntry) => void; auditRefusal?: (event: ToolRefusal) => void | Promise<void>; classifier?: InjectionClassifier; access?: AccessPort; rows?: unknown[] } = {}) {
+function setup(over: { sharedStore?: ReturnType<typeof createFileApprovalStore>; userId?: string; audit?: (entry: AuditEntry) => void; auditRefusal?: (event: ToolRefusal) => void | Promise<void>; classifier?: InjectionClassifier; access?: AccessPort; rows?: unknown[] } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "gina-gw-"));
-  const store = createFileApprovalStore(join(dir, "approvals.json"));
+  const store = over.sharedStore ?? createFileApprovalStore(join(dir, "approvals.json"));
   const harness = createApprovalHarness({ store, log: () => {}, serviceUserId: SERVICE });
   const seenUsers: string[] = [];
   const access: AccessPort = over.access ?? {
@@ -42,7 +42,7 @@ function setup(over: { audit?: (entry: AuditEntry) => void; auditRefusal?: (even
     recordBelongsTo: async () => true,
   };
   const gateway = createGateway({
-    userId: SERVER_USER,
+    userId: over.userId ?? SERVER_USER,
     retriever: { search: async () => over.rows ?? [rowFor(ACC)] },
     access,
     source: { fetchFields: async (_o, recordId, fields) => Object.fromEntries(fields.map((f) => [f, live[recordId]?.[f]])) },
@@ -119,6 +119,18 @@ test("W06 a chunk the Trust Layer denied was never served, so no task can be pro
   assert.deepEqual(r.chunks.map((c) => c.recordId), [ACC]);
   const p = await gateway.call("gina_propose_owner_task", task(r.retrievalId, { whatId: ACC2, sourceChunkIds: [`Account.${ACC2}`] }));
   assert.equal(p.isError, true);
+});
+
+test("Approval status hides other requesters in a shared store", async () => {
+  const { gateway, store } = setup();
+  const { retrievalId } = await retrieve(gateway);
+  const proposal = await gateway.call("gina_propose_owner_task", task(retrievalId));
+  assert.equal(proposal.isError, false);
+  const requestId = proposal.structured["requestId"];
+  const other = setup({ sharedStore: store, userId: APPROVER }).gateway;
+  const hidden = await other.call("gina_approval_status", { requestId });
+  assert.equal(hidden.isError, true);
+  assert.equal(hidden.structured["error"], "not_found");
 });
 
 test("W07 full loop: retrieve -> propose (pending) -> human approves out of band -> execute -> status executed", async () => {
