@@ -33,7 +33,7 @@
 
 ### Offline TypeScript Suite (`need-to-know/`)
 - **Type check (`pnpm run lint`):** `tsc --noEmit` exited `0`.
-- **Unit and adversarial suite (`pnpm test`):** `328/328` passing (`0` failed, `0` skipped).
+- **Unit and adversarial suite (`pnpm test`):** `337/337` passing (`0` failed, `0` skipped), re-run on December 31, 2026 at `c2e9966`. The separate site and contact suite (`pnpm test:site`) passed `25/25`.
 - **Evaluation harness (`pnpm eval`):** `36` scenarios — `0` leakage, `57/57` (`100.0%`) detail accuracy, `19/19` (`100.0%`) availability, `100.0%` seen TPR (`85` hostile), `0.0%` seen FPR (`65` benign), `30.0%` (`24/80`) heldout TPR, `0.0%` heldout FPR (`80` benign); all `7/7` gates passed (`3` hard, `4` regression).
 
 ### Live Read-Only CLI Parity (`pnpm check:live`, `sf` CLI transport)
