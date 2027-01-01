@@ -45,7 +45,7 @@ pnpm test
 
 <p align="center"><img src="assets/case-study-illustrations/00-run-the-tests.png" alt="The same two commands in a macOS and a Linux terminal, each ending with tests 316, pass 316, fail 0" width="860"></p>
 
-The image shows the November 19, 2026 CI run, when the suite had 316 tests. The current counts are in the results below. Run `pnpm test:site` separately. The evaluator checks access and text filtering against different criteria.
+The image shows the November 19, 2026 CI run, when the suite had 316 tests. See [TESTING.md](docs/TESTING.md) for the current core test count. Run `pnpm test:site` separately. The evaluator checks access and text filtering against different criteria.
 
 ## Try the demo
 
@@ -77,7 +77,7 @@ pnpm site
 The offline checks below use synthetic records. The classifier range and Salesforce comparisons are historical measurements. Neither demonstrates performance in a customer deployment.
 
 ```txt
-337/337   core tests, including CRM workflows and approval checks
+see TESTING.md   core tests, including CRM workflows and approval checks
 25/25     separate site and contact tests
 24/80     hostile examples flagged by the sanitizer alone on heldout-v2
 0         leaked chunks across 36 permission scenarios (pnpm eval)
@@ -86,7 +86,7 @@ The offline checks below use synthetic records. The classifier range and Salesfo
 16/16     decisions measured on the live org, reproduced by the local CRM
 ```
 
-Read the [field revocation study](docs/field-revocation-study.md) to see why an empty answer can be the right outcome even when the tool succeeds.
+The current core test count is in [TESTING.md](docs/TESTING.md). Read the [field revocation study](docs/field-revocation-study.md) to see why an empty answer can be the right outcome even when the tool succeeds.
 
 ## What it does not prove
 
