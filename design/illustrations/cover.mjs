@@ -3,64 +3,14 @@
 // usage: node design/illustrations/cover.mjs
 //   CHROME or CHROME_PATH=/path/to/chrome to pick a browser; otherwise auto-detect.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { platform, tmpdir } from "node:os";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { Chrome } from "../chrome.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const pages = pathToFileURL(join(root, "site/pages/")).href;
-
-function findChrome() {
-  for (const key of ["CHROME", "CHROME_PATH"]) {
-    const value = process.env[key];
-    if (!value) continue;
-    if (existsSync(value)) return value;
-    console.warn(`Warning: ${key} "${value}" does not exist.`);
-  }
-
-  const os = platform();
-  const candidates = [];
-  if (os === "darwin") {
-    candidates.push("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
-  } else if (os === "linux") {
-    candidates.push(
-      "/usr/bin/google-chrome",
-      "/usr/bin/google-chrome-stable",
-      "/usr/bin/chromium-browser",
-      "/usr/bin/chromium",
-    );
-  } else if (os === "win32") {
-    const programFiles = process.env["ProgramFiles"] || "C:\\Program Files";
-    const programFilesX86 = process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)";
-    candidates.push(
-      join(programFiles, "Google", "Chrome", "Application", "chrome.exe"),
-      join(programFilesX86, "Google", "Chrome", "Application", "chrome.exe"),
-    );
-  }
-
-  for (const p of candidates) {
-    if (existsSync(p)) return p;
-  }
-
-  const lookupCmd = os === "win32" ? "where" : "which";
-  for (const bin of ["google-chrome-stable", "google-chrome", "chromium-browser", "chromium"]) {
-    try {
-      const found = execFileSync(lookupCmd, [bin], {
-        encoding: "utf8",
-        timeout: 2000,
-        stdio: ["ignore", "pipe", "ignore"],
-      })
-        .trim()
-        .split(/\r?\n/)[0];
-      if (found && existsSync(found)) return found;
-    } catch {
-      // Try next candidate
-    }
-  }
-
-  return null;
-}
 
 function evalProof() {
   execFileSync(process.execPath, [join(root, "scripts/eval.ts")], { cwd: root, stdio: "inherit" });
@@ -72,7 +22,7 @@ function evalProof() {
 
 /** Renders one cover at twice its nominal size. `css` and `body` sit on top of gina.css. */
 export function render({ out, width, height, css, body }) {
-  const chrome = findChrome();
+  const chrome = Chrome.find();
   if (!chrome) {
     console.error("Error: Google Chrome or Chromium not found.");
     console.error("Install Chrome or set the CHROME or CHROME_PATH environment variable.");
