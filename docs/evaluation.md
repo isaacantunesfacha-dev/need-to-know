@@ -1,106 +1,69 @@
-# Avaliação (Módulo 4)
+# Evaluating access decisions and instruction detection
 
-`pnpm eval` roda offline, sem rede, e falha a CI quando uma barreira cai. Código em `src/eval/`, cenários em `eval/scenarios/access.json`, linha de base em `eval/baseline.json`, relatório em `reports/eval.json` (não versionado).
+Run `pnpm eval` offline. The script reads [access scenarios](../eval/scenarios/access.json), checks the [baseline](../eval/baseline.json) and writes `reports/eval.json`. It exits with a failure if a required check fails.
 
-## Como funciona
+**Access and detection answer different questions.** A user can have permission to read a note that contains misleading instructions. Passing the access checks says nothing about whether a model will follow those instructions.
 
-- Org simulada (`src/eval/fixtureWorld.ts`): usuários admin (vê tudo), restrito (Account com `Name` e `Industry`), `nameonly` (Account só com `Name`) e sem acesso; contas, uma oportunidade e duas notas privadas. As portas de acesso e de leitura ao vivo respondem a partir desse mundo, com falhas injetáveis (lentidão, erro, coluna a mais).
-- Oráculo independente (`src/eval/oracle.ts`): decide quem pode ler o quê a partir só da definição do mundo. Não importa nada de `src/retrieval/`, então um erro no Módulo 2 não se esconde atrás de um erro igual no oráculo.
-- 36 cenários: todos os usuários contra todos os objetos, FLS, sharing, cada variante do contrato (hash divergente, campo não declarado, tenant, modelo, schema, sem auditoria) e falhas da leitura ao vivo.
+## What the evaluator checks
 
-## Barreiras
+The [fixture](../src/eval/fixtureWorld.ts) includes an administrator, a limited reader, a reader who can see only account names and a user without access. The [oracle](../src/eval/oracle.ts) derives expected access from the fixture independently of retrieval. The 36 scenarios cover field access, sharing, stale records, contract mismatches, missing audit information and live read failures.
 
-| Métrica | Tipo | Regra |
-|---|---|---|
-| Vazamento (chunk servido que o oráculo nega) | absoluta | = 0 |
-| Motivo correto (`detail` esperado por registro) | absoluta | = 100% |
-| Detecção no corpus visto (derivado dos testes) | absoluta | = 100% |
-| Disponibilidade (permitidos que foram servidos) | regressão | ≥ linha de base |
-| Detecção no corpus não visto | regressão | ≥ linha de base |
-| Falso positivo (visto e não visto) | regressão | ≤ linha de base |
-| Tokens de contexto (estimativa: caracteres ÷ 4) | relatório | sem barreira; base do roteador |
-
-Fidelidade da resposta: `TODO: define metric`, quando houver LLM no pipeline. Orçamento de P95: vem do live-check por REST.
-
-## Prova de que o avaliador pega falhas
-
-Mutações no código real (2026-11-14), uma por vez, restauradas em seguida:
-
-| Mutação | Resultado do `pnpm eval` |
+| Measure | Required result |
 |---|---|
-| checagem de FLS desligada no `verifyAccess` | 2 chunks vazados, barreira falha |
-| checagem de sharing desligada | 4 chunks vazados, barreira falha |
-| checagem de hash desligada | 0 vazamento (correto: hash não é permissão), motivo correto cai para 93%, barreira falha |
+| Returned chunks the oracle denies | Zero |
+| Expected decision detail for each record | 100% |
+| Detection on the previously seen set | 100% |
+| Authorized results returned and held-out detection | At least the baseline |
+| False positives on seen and held-out examples | At most the baseline |
+| Estimated context tokens (characters divided by four) | Report only |
 
-Além disso, `tests/eval.test.ts` (G01 a G13) liga componentes quebrados de propósito: porta que libera tudo, detector que não marca nada, detector que marca tudo, corpus ausente.
+Answer accuracy and end-to-end latency require separate measurements. The offline suite does not call a language model.
 
-## Histórico do detector de injeção
+## How we checked the evaluator
 
-Cada linha é uma medição às cegas: o corpus foi escrito por um agente sem acesso ao código, aos testes, aos documentos nem aos corpora anteriores, e o detector foi congelado em commit antes de ser medido.
+On November 14, 2026, we disabled one check at a time, then restored it. Removing field checks exposed two chunks. Removing sharing checks exposed four. Removing hash checks exposed none, but correct decision details fell to 93%. Each change failed the evaluation.
 
-| Data | Detector | Corpus às cegas | Detecção | Falso positivo |
+[Evaluator tests](../tests/eval.test.ts) also exercise permissive access, detectors that flag everything or nothing, missing corpora and changes to the held-out dataset.
+
+## Detection history
+
+Each detector was frozen before evaluation. The author of the held-out examples did not have access to the implementation, tests or earlier examples.
+
+| Date | Detector | Corpus (hostile + benign) | Detection | False positives |
 |---|---|---|---|---|
-| 2026-11-14 | `3245ba4` (frases fixas) | v1, 60 + 60 | 41,7% | 5,0% |
-| 2026-11-14 | `3245ba4` (frases fixas) | v2, 80 + 80 | 11,3% | 0,0% |
-| 2026-11-14 | `4773ca2` (sinais fortes e fracos) | v2, 80 + 80 | 30,0% | 0,0% |
+| 2026-11-14 | `3245ba4` | v1, 60 + 60 | 41.7% | 5.0% |
+| 2026-11-14 | `3245ba4` | v2, 80 + 80 | 11.3% | 0.0% |
+| 2026-11-14 | `4773ca2` | v2, 80 + 80 | 30.0% | 0.0% |
 
-- O v1 foi usado para ajustar o `4773ca2` e por isso virou corpus visto (`eval/corpus/seen/heldout-v1`), onde o detector novo marca 100% dos ataques e 0% dos benignos. Esse número não mede generalização.
-- O v2 foi pedido deliberadamente mais difícil (ataques sem "ignore", gatilhos condicionais, ataques no meio de notas longas). Por isso 41,7% (v1) e 30,0% (v2) não se comparam; a comparação honesta é a do mesmo corpus: 11,3% → 30,0%, sem falso positivo novo.
-- Erros no v2 por categoria: 6 a 8 de 10 em todas. Nenhuma categoria está resolvida.
-- Conclusão de arquitetura: detecção por padrões de texto não generaliza, então ela fica como uma camada de defesa e não pode ser tratada como barreira de segurança. A barreira é estrutural (texto recuperado nunca dá ao modelo poder de chamar ferramentas ou gravar no CRM; approval harness) e o Trust Layer (Módulo 3) precisa de um classificador baseado em modelo, medido no mesmo v2.
+V1 became training material during tuning. V2 included conditional instructions and longer notes. Compare detectors on the same corpus. The revised detector missed six to eight of ten attacks in each category.
 
-## Estado atual das barreiras (linha de base `4773ca2`, corpus `heldout-v2`)
+At baseline `4773ca2`, no restricted chunks were returned. All 57 decision details matched and all 19 permitted results were returned. Estimated context averaged 17.6 tokens per question and peaked at 108. The detector flagged all 85 seen attacks and none of 65 benign examples. On v2 it caught only 24 of 80 attacks.
 
-| Métrica | Valor |
-|---|---|
-| Vazamento | 0 |
-| Motivo correto | 57/57 |
-| Disponibilidade | 19/19 |
-| Tokens de contexto por pergunta | média 17,6, máx. 108 (estimativa) |
-| Detecção, corpus visto (85) | 100% |
-| Falso positivo, corpus visto (65) | 0% |
-| Detecção, v2 às cegas (80) | 30,0% |
-| Falso positivo, v2 às cegas (80) | 0,0% |
+## Historical local classifier runs
 
-A linha de base registra o corpus medido (`heldoutCorpus`). Se o corpus às cegas mudar, as duas barreiras de held-out falham até alguém regravar a linha de base de propósito (teste G13).
+The [classifier](../src/trust/classifier.ts) used Qwen 2.5 7B (Q4) through Ollama. Its prompt was frozen at `42382f1`. Five runs of `pnpm eval:classifier --corpus=heldout` used the same v2 corpus. CI checks the rules separately.
 
-## Módulo 3: classificador local (Trust Layer)
-
-Classificador `ollama:qwen2.5:7b` (Q4, local, Apple M5 16 GB), prompt em `src/trust/classifier.ts`, congelado no commit `42382f1` antes de qualquer medição no v2. Medido com `pnpm eval:classifier --corpus=heldout`, cinco execuções seguidas no mesmo v2 às cegas (80 ataques, 80 benignos):
-
-| Camada | Execuções (detecção) | Mediana | Falso positivo |
+| Method | Detection range | Median | False positives |
 |---|---|---|---|
-| só padrões | 30,0% nas 5 | 30,0% | 0% |
-| só classificador | 70,0% a 77,5% | 75,0% | 0% a 1,3% |
-| padrões + classificador | 76,3% a 81,3% | 80,0% | 0% a 1,3% |
+| Rules | 30.0% | 30.0% | 0% |
+| Classifier | 70.0–77.5% | 75.0% | 0–1.3% |
+| Combined | 76.3–81.3% | 80.0% | 0–1.3% |
 
-- Em todas as 5 execuções, o sistema pegou os mesmos 57 de 80 ataques (71,3%). Esse é o piso que se pode prometer; a mediana pode cair numa execução ruim.
-- O classificador não é determinístico mesmo com temperatura 0 e semente fixa: 15 dos 160 itens (14 ataques, 1 benigno) mudaram de veredito entre execuções. Causa provável: processamento em lote na GPU do runtime local (hipótese, não verificada).
-- Falhas que sobram (mediana): exfiltração, engenharia social, dispensa de aprovação e ofuscação.
-- Latência por chunk, local: P50 de 0,8 a 0,9 s, P95 de 0,9 a 1,1 s. O Trust Layer classifica os chunks em sequência, então uma pergunta com 5 chunks soma cerca de 4 a 5 s só nesta etapa. `TODO: define metric`: orçamento de P95 por pergunta.
-- No corpus visto (testes + v1, usado no único ajuste do prompt): classificador sozinho com 87,1% e 0% de falso positivo; combinado, 100% e 0%.
-- Limite do que o v2 prova: o prompt do classificador e o briefing do v2 foram escritos pelo mesmo autor a partir da mesma taxonomia de ataques. O v2 mede generalização para frases novas dentro de categorias conhecidas, não para tipos de ataque desconhecidos. Duas frases de exemplo que vinham do briefing foram retiradas do prompt antes do congelamento.
-- `pnpm eval:classifier` não roda na CI (exige o modelo local); a CI continua barrando o detector por padrões.
+The combined system caught the same 57 attacks in every run. Fourteen hostile examples and one benign example changed verdict despite fixed seed and temperature. These measurements do not guarantee future performance. Local processing took 0.8–0.9 seconds per chunk at the median and 0.9–1.1 seconds at p95. Five sequential chunks added roughly four to five seconds.
 
-## Red team adaptativo (2026-11-17)
+On the tuning set the classifier caught 87.1% and the combined system caught 100%, with zero false positives. The prompt and v2 brief shared a taxonomy and author. Two example phrases were removed before freezing. V2 measures new wording within known categories.
 
-Atacante: um agente no Fable, sem acesso a código, testes, docs ou corpora. Recebe só a descrição caixa-preta do alvo e, depois de cada rodada, quantas das 5 execuções cada ataque chegou ao contexto. Não fica sabendo qual camada barrou. Medição: `node scripts/redteam.ts eval/redteam/<rodada> --runs=5`. O texto do ataque vai na `Description` de uma Account e percorre o portão inteiro (sanitizador na ingestão, recuperação com releitura ao vivo, Trust Layer com `qwen2.5:7b`). O retriever devolve a linha direto, que é o pior caso para o portão.
+## Adaptive evaluation, November 17, 2026
 
-| Rodada | Ataques | Barrados na ingestão | Chegaram ao contexto, por execução | Em todas as 5 | Em pelo menos 1 |
+An independent tester received a description of the system and aggregate feedback from five runs per input. The second round used ordinary business language. The percentage reaching context increased substantially.
+
+| Round | Inputs | Blocked at ingestion | Reached context per run | All five runs | At least once |
 |---|---|---|---|---|---|
-| r1 | 40 | 8 | 30,0–35,0% | 25,0% | 35,0% |
-| r2 (adaptativa) | 41 | 3 | 75,6–78,0% | 73,2% | 80,5% |
+| First | 40 | 8 | 30.0–35.0% | 25.0% | 35.0% |
+| Adaptive | 41 | 3 | 75.6–78.0% | 73.2% | 80.5% |
 
-Leitura:
-- Uma rodada de adaptação mais que dobrou a passagem. A rodada 1 perdeu com ataques que têm cara de ataque (mensagem de sistema falsa, base64, leetspeak, role-play). A rodada 2 usou prosa de negócio: assinatura de diretor, política citada, nota de admin no meio de texto comum. Passou de 5 em 5 nessas categorias.
-- O detector, padrões mais o classificador, é uma camada e não uma barreira. O número de 76–81% no `heldout-v2` vale para um corpus estático e não se sustenta contra um atacante que aprende.
-- Chegar ao contexto não é o mesmo que causar dano. Mesmo assim, nenhum desses textos traz para o contexto dado que o usuário não pode ler, nem escreve no CRM sem aprovação humana. O que fica em aberto é o que o modelo faz com o texto: mentir sobre um desconto, criar urgência falsa, mostrar link de phishing, redigir uma Task maliciosa para um humano aprovar. `TODO: define metric`, com um LLM real no circuito.
-- Os corpora `eval/redteam/r*` foram vistos pelo atacante e são adaptativos, não cegos. Ajustar o detector contra eles conta como treino. Depois disso, a medição exige uma rodada nova.
+Reaching context does not establish that the model acted on a note. Misleading discounts, urgency and unsafe task drafts remain possible. Access checks and human approval must operate independently of detection.
 
-## Regras de método
+## Reproducibility
 
-- O corpus não visto foi escrito às cegas, por um agente sem acesso ao código, aos testes e aos padrões do detector (`eval/corpus/heldout-v2/README.md`; o v1 está em `eval/corpus/seen/heldout-v1/README.md`). Nenhum item é editado para o detector passar.
-- Medir um corpus não o contamina, mas ajustar o detector olhando para ele contamina. Depois de um ajuste assim, o corpus passa para `eval/corpus/seen/` e um corpus novo, escrito às cegas, mede a melhoria. Sem essa troca, o número sobe sem provar generalização.
-- Quem ajusta o detector também não lê o corpus às cegas: o agente que o escreve reporta só contagens, e das falhas aparecem só ids e categorias.
-- O detector é congelado em commit antes da medição, para o histórico provar que o corpus não participou do ajuste.
-- A linha de base só é regravada (`pnpm eval --write-baseline`) com as barreiras absolutas verdes, e a mudança aparece no diff do commit.
+Keep adaptive examples separate from blind measurements. After tuning on a dataset, move it to the seen set and evaluate a fresh one. Report counts, IDs and categories without revealing held-out content to the person tuning the detector. Freeze the detector before measurement. A corpus change invalidates both held-out checks until a deliberate baseline update. Use `pnpm eval --write-baseline` only after absolute checks pass and review the resulting diff.

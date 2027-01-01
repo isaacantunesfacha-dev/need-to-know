@@ -5,7 +5,7 @@
 <p align="center"><a href="assets/pipeline.svg"><img src="assets/pipeline.svg" alt="A question flows left to right through retrieve, contract v1, access check, live re-read, sanitize and Trust Layer to the LLM. Every stage except the LLM can deny; each denial drops down with its audit reason and detail code." width="100%"></a></p>
 
 <p align="center">
-<img alt="leakage" src="https://img.shields.io/badge/leakage-0-2ea44f?style=flat-square">
+<img alt="Offline permission scenarios" src="https://img.shields.io/badge/permission%20checks-offline-2ea44f?style=flat-square">
 <img alt="MCP" src="https://img.shields.io/badge/MCP-stdio-6e40c9?style=flat-square">
 <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square">
 <img alt="runtime dependencies" src="https://img.shields.io/badge/runtime%20deps-0-555?style=flat-square">
@@ -45,7 +45,7 @@ pnpm test
 
 <p align="center"><img src="assets/case-study-illustrations/00-run-the-tests.png" alt="The same two commands in a macOS and a Linux terminal, each ending with tests 316, pass 316, fail 0" width="860"></p>
 
-The image shows the November 19, 2026 CI run, when the suite had 316 tests. The current counts are in the results below. Run `pnpm test:site` separately. The evaluator checks access and text filtering against different criteria.
+The image shows the November 19, 2026 CI run, when the suite had 316 tests. See [the test record](docs/TESTING.md) for dated core and site results. Run `pnpm test:site` separately. The evaluator checks access and text filtering against different criteria.
 
 ## Try the demo
 
@@ -77,8 +77,6 @@ pnpm site
 The offline checks below use synthetic records. The classifier range and Salesforce comparisons are historical measurements. Neither demonstrates performance in a customer deployment.
 
 ```txt
-337/337   core tests, including CRM workflows and approval checks
-25/25     separate site and contact tests
 24/80     hostile examples flagged by the sanitizer alone on heldout-v2
 0         leaked chunks across 36 permission scenarios (pnpm eval)
 76–81%    sanitizer plus local classifier, five historical runs on a fixed set
@@ -100,7 +98,7 @@ The design relies on separate controls. Each depends on the host binding the cor
 
 A note that passes can still make the model say something false to the user, such as a fake discount, false urgency or a phishing link. Keep a person on every decision that moves money, and keep the client from rendering links and images it did not expect. That is the class of attack behind [ForcedLeak](https://www.theregister.com/2025/09/26/salesforce_agentforce_forceleak_attack/), which Noma Security disclosed in Agentforce in 2025.
 
-When a claim turned out wrong, it went into [`docs/failure-log.md`](docs/failure-log.md) with how it was caught.
+The [case study](docs/case-study.md#how-the-work-was-run) explains how a passing test missed a storage failure and how the team corrected it.
 
 ## How it evolved
 
@@ -116,13 +114,13 @@ When a claim turned out wrong, it went into [`docs/failure-log.md`](docs/failure
 
 ## What you can take from it
 
-The [vector record contract](docs/contract/vector-record-v1.md) keeps the index from becoming a second, unaudited copy of your CRM.
+The [vector record contract (Portuguese)](docs/contract/vector-record-v1.md) keeps the index from becoming a second, unaudited copy of your CRM.
 
 Access checks accept only a literal `true`. The host still needs to verify that its adapters return accurate answers for the signed-in user.
 
 Code emits a `detail`, and a single table derives the audit `reason` from it, so there are no hand-written deny messages to drift apart.
 
-The security tests are mutation-tested. Case 20 of the failure log was a test that kept passing with the protection switched off; it now fails when the protection is removed.
+The security tests are mutation-tested. A storage test now fails when the projection that excludes record text is disabled.
 
 ## Against a real org
 
@@ -135,7 +133,9 @@ The same ports have Salesforce adapters (`UserEntityAccess`, `UserFieldAccess`, 
 
 ## Links
 
-[Case study](docs/case-study.md) · [Evolution](docs/evolution.md) · [ADRs](adr/) · [Approval harness](docs/approval-harness.md) · [MCP gateway](docs/mcp-gateway.md) · [Evaluation](docs/evaluation.md) · [Failure log](docs/failure-log.md) · [Security](SECURITY.md)
+[Case study](docs/case-study.md) · [Evolution](docs/evolution.md) · [Testing](docs/TESTING.md) · [Evaluation](docs/evaluation.md) · [Security](SECURITY.md)
+
+Technical reference in Portuguese: [Architecture decisions](adr/) · [Approval harness](docs/approval-harness.md) · [MCP gateway](docs/mcp-gateway.md) · [Failure log](docs/failure-log.md)
 
 ## License
 

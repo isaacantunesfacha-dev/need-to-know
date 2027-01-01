@@ -134,7 +134,7 @@
 <thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">What it leaves open</th></tr></thead>
 <tbody class="numbers">
 <tr><th scope="row">Restricted text reaching the model, 36 permission scenarios</th><td>0 leaks</td><td>A misconfigured integration could still expose data.</td></tr>
-<tr><th scope="row">Core tests, December 26, 2026</th><td>337 of 337</td><td>The 25 site and contact tests ran separately. Neither count measures time saved.</td></tr>
+<tr><th scope="row">CRM workflows and human approval</th><td><a href="https://github.com/isaacantunesfacha-dev/need-to-know/blob/main/docs/TESTING.md">View test results</a></td><td>Offline tests do not measure time saved in a live deployment.</td></tr>
 <tr><th scope="row">Hidden instructions flagged by the rules and local model in five runs</th><td>76 to 81%</td><td>Rules alone caught 24 of 80 examples. A missed instruction can still mislead the model.</td></tr>
 <tr><th scope="row">Agentforce routing, a separate test</th><td>2 of 5</td><td>Discovery, pricing and consent questions went to the wrong place. Replies came back in Portuguese to English prompts.</td></tr>
 </tbody></table>

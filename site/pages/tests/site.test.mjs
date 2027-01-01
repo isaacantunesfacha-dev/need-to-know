@@ -115,6 +115,12 @@ test('pages stay self-contained, with no inline styles or duplicated type', () =
   assert.equal([...read('index.html').matchAll(/href="mailto:/g)].length, 1, 'the public address lives in one link');
 });
 test('public copy follows the house rules', () => {
+  for (const page of pages) {
+    assert.match(read(page), /<html[^>]+lang="en(?:-US)?"/, page);
+    assert.doesNotMatch(read(page), /\b(?:TODO|FIXME|AGENTS\.md|CLAUDE\.md|pnpm approvals)\b|\d+ of \d+ core tests/i, page);
+  }
+  assert.doesNotMatch(read('index.html'), /\b(?:core|site) tests[^<]*<\/th>\s*<td>\d+/i);
+  assert.match(read('index.html'), /docs\/TESTING\.md/);
   for (const f of [...pages, 'landing.js', 'lab.js', 'executive.js', 'desk.js']) assert.doesNotMatch(read(f), /\u2014/, f);
   for (const page of pages) { assert.equal([...read(page).matchAll(/<h1[\s>]/g)].length, 1, page); assert.match(read(page), /<title>[^<]+Gina|<title>Gina/); }
 });
@@ -136,4 +142,15 @@ test('case results pair visible words with distinct shapes', () => {
   assert.match(styles, /data-mark=miss\]\{background:repeating-linear-gradient/);
   assert.match(styles, /data-mark=now\]\{outline:2px solid var\(--ink\)/);
   assert.ok(contrast('ink', 'paper') >= 4.5);
+});
+
+test('cover claims require measured, passing permission checks', async () => {
+  const { proofLine } = await import('../../../design/illustrations/cover.mjs');
+  const report = { scenarioCount: 42, leakage: { count: 0 } };
+  const gates = [{ status: 'pass' }];
+  assert.equal(proofLine({ report, gates }), '0 leaks in 42 synthetic permission scenarios');
+  for (const input of [{}, { report, gates: [] }, { report, gates: [{ status: 'fail' }] },
+    { report: { ...report, scenarioCount: 0 }, gates }, { report: { ...report, leakage: { count: 1 } }, gates }]) {
+    assert.throws(() => proofLine(input), /pnpm eval/);
+  }
 });

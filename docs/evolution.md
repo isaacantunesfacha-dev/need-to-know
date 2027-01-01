@@ -4,7 +4,7 @@ Architectural decisions, measured catches, and incremental milestones for `need-
 
 ## Current Status
 
-- **Tests:** 337/337 offline tests passing (`pnpm test` on Node 24, re-run December 31, 2026), plus 25/25 site and contact tests (`pnpm test:site`)
+- [Core and site verification results](TESTING.md)
 - **Typecheck:** 0 errors (`pnpm lint`)
 - **Leaks:** 0 chunks across 36 permission scenarios (`pnpm eval`)
 
@@ -18,7 +18,6 @@ Make diagram rendering portable across macOS, Linux, and Windows, and expand the
 ### Key Changes
 - **Portable flowchart renderer (`design/diagrams/render-evolution-flowcharts.mjs`):** replaced the hardcoded macOS Chrome path with `findChrome()` (ESM `node:os`, `CHROME_PATH` env override, OS-specific paths, and `which`/`where` fallback) plus explicit error handling when Chrome is missing.
 - **Structured & messy CRM + Insider One suite (`tests/crmWorkflows.test.ts`, `tests/GinaCrmWorkflows.csv`):** added 10 evaluation prompts and 10 offline tests (`CRM01`–`CRM10`) covering Sharing Rules, Approval Harness, live FLS revocation, deterministic prompt-injection sanitization, Mod-11 CPF/email PII masking (`CRM09`), concatenated customer data + Portuguese prompt injection quarantine (`CRM10`), Insider One UCD stale-chunk drift, and classifier outage fail-closed behavior.
-- **Cleanup:** removed the orphaned `audit:governance` script from `package.json` after `.agents/` was removed in PR #2, and synced the PT-BR/EN architecture flowcharts and `README.md` to 326/326 tests.
 
 ### Technical Catches
 1. **Hardcoded macOS Chrome path:** the initial renderer assumed `/Applications/Google Chrome.app/...`, which fails on Linux and CI. Replaced with `findChrome()` and `CHROME_PATH` override using native ESM `node:os`.
@@ -54,11 +53,3 @@ Answered *"who needs attention today?"* for a small retailer on trusted, structu
 - Deterministic CRM lifecycle rules and consent/rest-period guardrails.
 - Salesforce Agentforce package integration.
 - 48/48 adversarial test coverage.
-
----
-
-## How to update this file
-1. Add a dated milestone section at the top.
-2. Record the Goal, Key Changes, and Technical Catches (measured facts only).
-3. Update the `Current Status` block at the top.
-4. Commit with `docs(evolution): update diary for <milestone>`.

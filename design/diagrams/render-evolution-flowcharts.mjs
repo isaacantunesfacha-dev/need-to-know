@@ -1,70 +1,15 @@
 // Reproducible renderer for PT-BR and EN ManyChat-style evolution flowcharts (1600x920).
 // Usage: node design/diagrams/render-evolution-flowcharts.mjs
+import { findChrome } from "../chrome.mjs";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { platform, tmpdir } from "node:os";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-function findChrome() {
-  if (process.env.CHROME_PATH) {
-    if (existsSync(process.env.CHROME_PATH)) {
-      return process.env.CHROME_PATH;
-    }
-    console.warn(`Warning: CHROME_PATH "${process.env.CHROME_PATH}" does not exist.`);
-  }
-
-  const os = platform();
-  const candidates = [];
-  if (os === "darwin") {
-    candidates.push("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
-  } else if (os === "linux") {
-    candidates.push(
-      "/usr/bin/google-chrome",
-      "/usr/bin/google-chrome-stable",
-      "/usr/bin/chromium-browser",
-      "/usr/bin/chromium",
-    );
-  } else if (os === "win32") {
-    const programFiles = process.env["ProgramFiles"] || "C:\\Program Files";
-    const programFilesX86 = process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)";
-    candidates.push(
-      join(programFiles, "Google", "Chrome", "Application", "chrome.exe"),
-      join(programFilesX86, "Google", "Chrome", "Application", "chrome.exe"),
-    );
-  }
-
-  for (const p of candidates) {
-    if (existsSync(p)) return p;
-  }
-
-  const lookupCmd = os === "win32" ? "where" : "which";
-  for (const bin of ["google-chrome-stable", "google-chrome", "chromium-browser", "chromium"]) {
-    try {
-      const found = execFileSync(lookupCmd, [bin], {
-        encoding: "utf8",
-        timeout: 2000,
-        stdio: ["ignore", "pipe", "ignore"],
-      })
-        .trim()
-        .split(/\r?\n/)[0];
-      if (found && existsSync(found)) return found;
-    } catch {
-      // Try next candidate
-    }
-  }
-
-  return null;
-}
-
 const chrome = findChrome();
-if (!chrome) {
-  console.error("Error: Google Chrome or Chromium not found.");
-  console.error("Install Chrome or set the CHROME_PATH environment variable.");
-  process.exit(1);
-}
 console.log(`Using Chrome at: ${chrome}`);
 
 function buildHtml(lang) {
@@ -73,9 +18,9 @@ function buildHtml(lang) {
     ? {
         badge: "NEED-TO-KNOW • GINA LAB • INSIDER ONE",
         title: "need-to-know — Fail-Closed CRM Retrieval & Governance Flow",
-        c1k: "01 • REAL-WORLD INPUT",
+        c1k: "01 • SYNTHETIC INPUT",
         c1t: "Structured + Messy CRM",
-        c1b: "Real institutional scenarios: Salesforce FLS/Sharing, Insider One UCD (Flow 1 c=0), duplicate records, and WhatsApp notes with PII.",
+        c1b: "Fictional records covering Salesforce FLS/Sharing, Insider One UCD (Flow 1 c=0), duplicate records, and WhatsApp notes with PII.",
         c1p: [
           ["Structured: FLS + Sharing", "#4F46E5"],
           ["Messy: WhatsApp + CPF/Email", "#F43F5E"],
@@ -96,11 +41,11 @@ function buildHtml(lang) {
           ["docs/evolution.md", "#F59E0B"],
         ],
         c4k: "04 • DETERMINISTIC PROOF",
-        c4t: "326 Offline Tests + Eval",
-        c4b: "Every change runs pnpm lint (0 errors), pnpm test (326/326 in <1s), and pnpm eval (0 leakage across 36 permission scenarios).",
+        c4t: "Offline Tests + Eval",
+        c4b: "CI checks types, core tests, the site and whether access decisions match an independent reference.",
         c4p: [
-          ["✓ pnpm lint — 0 tsc errors", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
-          ["✓ pnpm test — 326/326 (<1s)", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
+          ["✓ pnpm lint", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
+          ["✓ pnpm test", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
         ],
         c5k: "05 • HUMAN IN THE LOOP",
         c5t: "Approval Harness",
@@ -111,19 +56,19 @@ function buildHtml(lang) {
         ],
         c6k: "06 • MEASURABLE OUTPUT",
         c6t: "Auditable CRM Decisions",
-        c6b: "Reproducible proof on every milestone: zero leaked chunks, offline adversarial coverage (CRM01–CRM10), and local Ollama demo.",
+        c6b: "The report separates permission checks from instruction detection. A permitted note can still mislead a model.",
         c6p: [
           ["▶ pnpm demo (local Ollama)", "#10B981"],
-          ["◆ pnpm eval — 0 leakage", "#4F46E5"],
-          ["↻ Next: Live Parity & Router", "#F43F5E"],
+          ["◆ pnpm eval", "#4F46E5"],
+          ["Compare with the baseline", "#F43F5E"],
         ],
       }
     : {
         badge: "NEED-TO-KNOW • GINA LAB • INSIDER ONE",
         title: "need-to-know — Fluxo Fail-Closed de Recuperação e Governança CRM",
-        c1k: "01 • ENTRADA REAL",
+        c1k: "01 • DADOS SIMULADOS",
         c1t: "CRM Estruturado + Bagunçado",
-        c1b: "Cenários reais de instituições: Salesforce FLS/Sharing, Insider One UCD (Flow 1 c=0), cadastros duplicados e notas de WhatsApp com PII.",
+        c1b: "Exemplos fictícios de CRM: Salesforce FLS/Sharing, Insider One UCD (Flow 1 c=0), cadastros duplicados e notas de WhatsApp com PII.",
         c1p: [
           ["Estruturado: FLS + Sharing", "#4F46E5"],
           ["Bagunçado: WhatsApp + CPF", "#F43F5E"],
@@ -144,11 +89,11 @@ function buildHtml(lang) {
           ["docs/evolution.md", "#F59E0B"],
         ],
         c4k: "04 • PROVA DETERMINÍSTICA",
-        c4t: "326 Testes Offline + Eval",
-        c4b: "Cada mudança passa por pnpm lint (0 erros), pnpm test (326/326 em <1s) e pnpm eval (0 leakage em 36 cenários de permissão).",
+        c4t: "Testes Offline + Eval",
+        c4b: "A integração contínua verifica tipos, testes, site e decisões de acesso contra uma referência independente.",
         c4p: [
-          ["✓ pnpm lint — 0 erros tsc", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
-          ["✓ pnpm test — 326/326 (<1s)", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
+          ["✓ pnpm lint", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
+          ["✓ pnpm test", "#ECFDF5", "#A7F3D0", "#065F46", "#10B981"],
         ],
         c5k: "05 • HUMANO NO LOOP",
         c5t: "Approval Harness",
@@ -159,11 +104,11 @@ function buildHtml(lang) {
         ],
         c6k: "06 • RESULTADO AUDITÁVEL",
         c6t: "Decisões Verificáveis no CRM",
-        c6b: "Evidência reprodutível a cada marco: zero vazamentos, cobertura adversarial (CRM01–CRM10) e demonstração local com Ollama.",
+        c6b: "O relatório separa permissões e detecção de instruções. Uma nota permitida ainda pode induzir o modelo ao erro.",
         c6p: [
           ["▶ pnpm demo (Ollama local)", "#10B981"],
-          ["◆ pnpm eval — 0 leakage", "#4F46E5"],
-          ["↻ Próximo: Paridade & Router", "#F43F5E"],
+          ["◆ pnpm eval", "#4F46E5"],
+          ["Comparar com a referência", "#F43F5E"],
         ],
       };
 
@@ -329,7 +274,7 @@ try {
           "--force-device-scale-factor=2",
           "--window-size=1600,920",
           `--screenshot=${outPath}`,
-          `file://${htmlPath}`,
+          pathToFileURL(htmlPath).href,
         ],
         { stdio: "ignore" },
       );
@@ -337,11 +282,6 @@ try {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error(`Error rendering ${lang}: ${msg}`);
-      try {
-        rmSync(outPath, { force: true });
-      } catch {
-        // Ignore cleanup failure
-      }
       process.exitCode = 1;
     }
   }

@@ -2,6 +2,8 @@
 // wobbly black line, few short notes; orange = path, red = warning,
 // blue = system state). One idea per picture; the black creature does the work.
 // usage: node design/illustrations/build.mjs   -> assets/case-study-illustrations/*.png
+import { pathToFileURL } from "node:url";
+import { findChrome } from "../chrome.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -260,7 +262,7 @@ const pictures = [
   ["04-model-cannot-write", stamp],
 ];
 
-const BRAVE = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser";
+const chrome = findChrome();
 for (const [name, svg] of pictures) {
   const svgPath = join(srcDir, `${name}.svg`);
   writeFileSync(svgPath, svg);
@@ -269,9 +271,9 @@ for (const [name, svg] of pictures) {
     html,
     `<!doctype html><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=block" rel="stylesheet"><style>html,body{margin:0;background:#fff}svg{display:block}</style>${svg}`,
   );
-  execFileSync(BRAVE, [
+  execFileSync(chrome, [
     "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-    `--window-size=${W},${H}`, "--virtual-time-budget=6000", `--screenshot=${join(outDir, `${name}.png`)}`, `file://${html}`,
+    `--window-size=${W},${H}`, "--virtual-time-budget=6000", `--screenshot=${join(outDir, `${name}.png`)}`, pathToFileURL(html).href,
   ], { stdio: "ignore" });
   console.log("wrote", `assets/case-study-illustrations/${name}.png`);
 }

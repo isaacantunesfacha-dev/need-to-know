@@ -1,28 +1,42 @@
 // Draws the covers from the Gina design system: fonts, colors and scenes come from site/pages.
-// Every number shown is a measured result from the README.
+// Run pnpm eval before rendering the covers.
 // usage: node design/illustrations/cover.mjs   (CHROME=/path/to/chrome to use another browser)
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { findChrome } from "../chrome.mjs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = resolve(import.meta.dirname, "../..");
 const pages = pathToFileURL(join(root, "site/pages/")).href;
-const chrome = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+export function proofLine({ report, gates }) {
+  const total = report?.scenarioCount;
+  const leaks = report?.leakage?.count;
+  if (!Number.isSafeInteger(total) || total < 1 || leaks !== 0 ||
+      !Array.isArray(gates) || !gates.length || !gates.every(g => g?.status === "pass")) {
+    throw new Error("A passing permission evaluation is required. Run pnpm eval.");
+  }
+  return `${leaks} leaks in ${total} synthetic permission scenarios`;
+}
 
 /** Renders one cover at twice its nominal size. `css` and `body` sit on top of gina.css. */
 export function render({ out, width, height, css, body }) {
+  const chrome = findChrome();
   const work = mkdtempSync(join(tmpdir(), "gina-cover-"));
-  const page = join(work, "cover.html");
-  writeFileSync(page, `<!doctype html><html lang="en"><meta charset="utf-8"><base href="${pages}"><link rel="stylesheet" href="gina.css">
+  try {
+    const page = join(work, "cover.html");
+    writeFileSync(page, `<!doctype html><html lang="en"><meta charset="utf-8"><base href="${pages}"><link rel="stylesheet" href="gina.css">
 <style>html,body{width:${width}px;height:${height}px;overflow:hidden}.scene{position:absolute}${css}</style>
 <body>${body}<script src="gina-art.js"></script><script src="gina-sets.js"></script><script src="gina.js"></script></body></html>`);
-  mkdirSync(resolve(out, ".."), { recursive: true });
-  execFileSync(chrome, ["--headless=new", "--no-first-run", `--user-data-dir=${join(work, "profile")}`, "--hide-scrollbars",
-    "--allow-file-access-from-files", "--force-prefers-reduced-motion", "--force-device-scale-factor=2", `--window-size=${width},${height}`,
-    "--virtual-time-budget=3000", `--screenshot=${out}`, pathToFileURL(page).href], { stdio: "ignore" });
-  console.log("wrote", out);
+    mkdirSync(resolve(out, ".."), { recursive: true });
+    execFileSync(chrome, ["--headless=new", "--no-first-run", `--user-data-dir=${join(work, "profile")}`, "--hide-scrollbars",
+      "--allow-file-access-from-files", "--force-prefers-reduced-motion", "--force-device-scale-factor=2", `--window-size=${width},${height}`,
+      "--virtual-time-budget=3000", `--screenshot=${out}`, pathToFileURL(page).href], { stdio: "ignore" });
+    console.log("wrote", out);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
 }
 
 const css = `
@@ -38,14 +52,16 @@ h1 span+span{color:var(--clay)}
 .proof{margin-top:30px;font-size:22px;font-weight:500;color:var(--soft)}
 .scene{left:700px;right:0;top:0;bottom:0}`;
 
-const body = `<div class="copy"><p class="name">need-to-know</p>
+const coverBody = proof => `<div class="copy"><p class="name">need-to-know</p>
 <h1><span>It wasn’t a hallucination.</span><span>Your index leaked it.</span></h1>
 <p class="what">A fail-closed gate between your CRM and any LLM.</p>
 <div class="sheet"><span>Acme’s revenue is</span><i class="bar"></i><span class="held">Withheld</span></div>
-<p class="proof">0 leaks in 36 synthetic permission scenarios</p></div>
+<p class="proof">${proof}</p></div>
 <figure class="scene" data-gina="blocked" data-set><img src="assets/gina-blocked.svg" alt=""></figure>`;
 
 if (import.meta.main) {
+  const results = JSON.parse(readFileSync(join(root, "reports/eval.json"), "utf8"));
+  const body = coverBody(proofLine(results));
   for (const [width, height] of [[1280, 640], [1200, 627]]) {
     render({ out: join(root, `assets/cover/cover-${width}x${height}.png`), width, height, css, body });
   }
