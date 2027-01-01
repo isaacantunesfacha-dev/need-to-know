@@ -12,6 +12,7 @@ The code and documentation in this repository are open source under the [Apache 
 - `site/pages/gina-sets.js`, which draws the scene behind each of her six states
 - `site/pages/assets/GinaPixel.ttf`, and the letter shapes in `site/pages/tools/build-pixel-font.py`
 - `site/pages/assets/Simulation.mp4`
+- `assets/cover/cover-1200x627.png` and `assets/cover/cover-1280x640.png`
 - `assets/references/`
 - `assets/gina-3d-mecha-render.png` and `design/showcase/gina-3d-mecha-render.png`
 - `assets/gina-salesforce-showcase-screen.png`

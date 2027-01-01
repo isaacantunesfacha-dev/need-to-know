@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/cover/cover-1280x640.png" alt="It wasn't a hallucination. Your index leaked it. need-to-know: a fail-closed gate between your CRM and any LLM" width="100%"></p>
+<p align="center"><img src="assets/cover/cover-1280x640.png" alt="It wasn't a hallucination. Your index leaked it. need-to-know is a fail-closed gate between your CRM and any LLM. Gina stands behind a locked garden fence next to a record whose revenue value is withheld. 0 leaks in 36 synthetic permission scenarios." width="100%"></p>
 
 <h1 align="center">need-to-know</h1>
 
