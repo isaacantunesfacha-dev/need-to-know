@@ -45,7 +45,7 @@ pnpm test
 
 <p align="center"><img src="assets/case-study-illustrations/00-run-the-tests.png" alt="The same two commands in a macOS and a Linux terminal, each ending with tests 316, pass 316, fail 0" width="860"></p>
 
-The November 19, 2026 CI run covered 316 tests. The December 26 snapshot includes the additional checks below. Run `pnpm test:site` separately. The evaluator checks access and text filtering against different criteria.
+The image shows the November 19, 2026 CI run, when the suite had 316 tests. The current counts are in the results below. Run `pnpm test:site` separately. The evaluator checks access and text filtering against different criteria.
 
 ## Try the demo
 

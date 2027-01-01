@@ -4,7 +4,7 @@ Architectural decisions, measured catches, and incremental milestones for `need-
 
 ## Current Status
 
-- **Tests:** 326/326 offline tests passing (`pnpm test`, < 1s on Node 24)
+- **Tests:** 337/337 offline tests passing (`pnpm test` on Node 24, re-run December 31, 2026), plus 25/25 site and contact tests (`pnpm test:site`)
 - **Typecheck:** 0 errors (`pnpm lint`)
 - **Leaks:** 0 chunks across 36 permission scenarios (`pnpm eval`)
 
